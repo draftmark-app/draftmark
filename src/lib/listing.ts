@@ -3,6 +3,11 @@ import type { Prisma } from "@/generated/prisma/client";
 /** How long an account waits before its docs are listed. Time to remove spam. */
 const WAIT_MS = 7 * 24 * 60 * 60 * 1000;
 
+/** When the docs of an account confirmed at this time are listed. */
+export function listedFrom(emailVerifiedAt: Date): Date {
+  return new Date(emailVerifiedAt.getTime() + WAIT_MS);
+}
+
 const confirmedBefore = () => new Date(Date.now() - WAIT_MS);
 
 /**

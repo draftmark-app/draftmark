@@ -6,5 +6,6 @@
   "previewDatabaseId": "YOUR_PREVIEW_D1_DATABASE_ID",
   "staticFilesId": "YOUR_KV_NAMESPACE_ID",
   "disposableEmailListUrl": "https://disposable.github.io/disposable-email-domains/domains_mx.txt",
+  "moderationEmail": "you@example.com",
   "region": "aws:eu-central-1"
 }
