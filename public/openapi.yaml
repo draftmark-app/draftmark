@@ -885,7 +885,9 @@ paths:
       summary: Browse public documents
       security:
         - {}
-      description: Cursor-based pagination, 20 documents per page.
+      description: |
+        Public documents of accounts that confirmed their email at least 7 days ago.
+        Cursor-based pagination, 20 documents per page.
       tags: [Explore]
       parameters:
         - name: cursor

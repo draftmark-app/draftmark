@@ -59,7 +59,7 @@ export default function PrivacyPage() {
         <p>
           Public documents from accounts with a confirmed email can be indexed
           by search engines, through our sitemap and a public page for each
-          document. Documents created without an account are kept out of search
+          document, once the account is a week old. Documents created without an account are kept out of search
           engines. If you delete a public document or change it to
           private, we remove it from our sitemap immediately. However, search
           engine caches may retain content for some time after deletion.
