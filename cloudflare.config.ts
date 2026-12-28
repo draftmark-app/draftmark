@@ -1,4 +1,4 @@
-import { bindings, defineConfig, defineWorker, exports } from "cf/config";
+import { bindings, defineConfig, defineWorker, exports, triggers } from "cf/config";
 
 const DATABASE = {
   production: "e24a80d2-6f3f-4cc4-87ba-aacb2619e0d1",
@@ -32,6 +32,20 @@ export default defineConfig(({ isPreview }) => ({
     entrypoint: "./cloudflare/worker.ts",
     compatibilityDate: "2026-12-28",
     compatibilityFlags: ["nodejs_compat"],
+    // Production is reached through draftmark.app only. A route instead of a
+    // custom domain, so the DNS record still points at the old server: removing
+    // the route sends visitors back there.
+    workersDev: isPreview,
+    triggers:
+      isPreview || isTest
+        ? []
+        : [triggers.fetch({ pattern: "draftmark.app/*", zone: "draftmark.app" })],
+    // Pages make several D1 queries, so run near the database (eastern Europe)
+    // instead of near the visitor.
+    placement: { region: "gcp:europe-central2" },
+    // URLs carry credentials (?token=…), so keep requests out of the logs. What
+    // the app logs itself, errors included, still shows up.
+    observability: { redactQueryString: true, logs: { enabled: true, invocationLogs: false } },
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
