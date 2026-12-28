@@ -74,8 +74,10 @@ export default defineConfig(({ isPreview, mode }) => {
       entrypoint: "./cloudflare/worker.ts",
       compatibilityDate: "2026-12-28",
       compatibilityFlags: ["nodejs_compat"],
-      // Production is reached through its own domain only.
+      // Production is reached through its own domain only. Previews are deployed
+      // to the same Worker, so their addresses have to stay on here too.
       workersDev: isPreview,
+      previewUrls: true,
       triggers: live?.zone ? [triggers.fetch({ pattern: `${live.domain}/*`, zone: live.zone })] : [],
       domains: live && !live.zone ? [live.domain] : [],
       // Pages make several D1 queries, so run near the database instead of near
