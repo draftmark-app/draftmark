@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     "inline comments",
   ],
   alternates: {
-    canonical: BASE_URL,
+    canonical: "./",
   },
   openGraph: {
     siteName: "Draftmark",
