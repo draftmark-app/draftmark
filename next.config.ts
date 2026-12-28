@@ -30,9 +30,9 @@ const CONTENT_SECURITY_POLICY = [
   "upgrade-insecure-requests",
 ].join("; ");
 
-// User-generated surfaces are excluded from search while the spam backlog is
-// cleaned up. Sent as a header (not just page metadata) so it applies to
-// already-cached/raw responses and takes effect on the next crawl.
+// Working links and collections stay out of search engines, which get
+// /public/{seoSlug} for docs of confirmed accounts. Sent as a header so it also
+// covers raw markdown.
 const NOINDEX_HEADERS = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
 
 const nextConfig: NextConfig = {
@@ -49,8 +49,6 @@ const nextConfig: NextConfig = {
     }
     return [
       { source: "/:path*", headers },
-      { source: "/explore", headers: NOINDEX_HEADERS },
-      { source: "/public/:path*", headers: NOINDEX_HEADERS },
       { source: "/share/:path*", headers: NOINDEX_HEADERS },
       { source: "/c/:path*", headers: NOINDEX_HEADERS },
     ];

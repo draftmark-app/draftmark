@@ -156,14 +156,47 @@ describe("GET /docs/:slug access paths", () => {
     expect(data.views_count).toBeDefined();
   });
 
-  it("deindexes user-content pages via X-Robots-Tag", async () => {
+  it("lets search engines index only the public page of a confirmed account's doc", async () => {
+    const account = (emailVerifiedAt: Date | null) =>
+      prisma.user.create({ data: { email: `seo-${generateSlug()}@example.com`, emailVerifiedAt } });
+    const page = async (userId: string | null, title: string, visibility = "public") => {
+      const { doc } = await createDoc({ visibility });
+      const seoSlug = `seo-${doc.slug}`;
+      await prisma.doc.update({ where: { id: doc.id }, data: { userId, seoSlug, title } });
+      const res = await fetch(`${BASE_URL}/public/${seoSlug}`);
+      const html = await res.text();
+      const blocked = /<meta name="robots" content="[^"]*noindex/.test(html) || res.headers.has("x-robots-tag");
+      return { doc, path: `/public/${seoSlug}`, blocked };
+    };
+    const confirmed = await account(new Date());
+    const indexed = await page(confirmed.id, "Confirmed");
+    const hidden = [
+      await page(null, "Anonymous"),
+      await page((await account(null)).id, "Unconfirmed"),
+    ];
+    const privateDoc = await page(confirmed.id, "Private", "private");
+
+    expect(indexed.blocked).toBe(false);
+    expect(hidden.map((p) => p.blocked)).toEqual([true, true]);
+
+    const sitemap = await (await fetch(`${BASE_URL}/sitemap.xml`)).text();
+    expect(sitemap).toContain(indexed.path);
+    for (const { path } of [...hidden, privateDoc]) expect(sitemap).not.toContain(path);
+
+    for (const suffix of ["", ".md"]) {
+      const share = await fetch(`${BASE_URL}/share/${indexed.doc.slug}${suffix}`);
+      expect(share.headers.get("x-robots-tag")).toContain("noindex");
+    }
+  }, 30_000);
+
+  it("doesn't let a title run code on the public page", async () => {
     const { doc } = await createDoc({ visibility: "public" });
-
-    const share = await fetch(`${BASE_URL}/share/${doc.slug}`);
-    expect(share.headers.get("x-robots-tag")).toContain("noindex");
-
-    const explore = await fetch(`${BASE_URL}/explore`);
-    expect(explore.headers.get("x-robots-tag")).toContain("noindex");
+    const script = "<script>window.hacked=1</script>";
+    const seoSlug = `xss-${doc.slug}`;
+    await prisma.doc.update({ where: { id: doc.id }, data: { seoSlug, title: `Plan</script>${script}` } });
+    const html = await (await fetch(`${BASE_URL}/public/${seoSlug}`)).text();
+    expect(html).toContain("window.hacked=1");
+    expect(html).not.toContain(script);
   }, 20_000);
 
   it("only lists account-owned docs in the explore feed", async () => {

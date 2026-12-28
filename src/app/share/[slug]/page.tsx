@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props) {
       title,
       description,
     },
-    // Temporarily deindexed while the anonymous-doc spam backlog is cleaned up.
+    // Search engines get /public/{seoSlug} instead.
     robots: {
       index: false,
       follow: false,
