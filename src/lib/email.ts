@@ -1,36 +1,17 @@
-const PLUNK_API_URL = "https://next-api.useplunk.com/v1/send";
-const SEND_TIMEOUT_MS = 5000;
+import { deliver } from "./email-transport";
 
 async function sendEmail(
   to: string,
   from: string,
   subject: string,
-  body: string,
-  dev: { label: string; detail: string }
+  html: string,
+  // The actionable value (e.g. the magic-login URL): the plain-text version of
+  // the email, and what local dev logs instead of sending.
+  plain: { label: string; detail: string }
 ): Promise<void> {
-  // In dev/test, log to console instead of sending email. `detail` carries the
-  // actionable value (e.g. the magic-login URL) so local flows stay usable.
-  if (!process.env.PLUNK_API_KEY) {
-    console.log(`\n[${dev.label}] ${to}\n${dev.detail}\n`);
-    return;
-  }
-
-  // Bound the send so a hung provider can't stall the request path that awaits
-  // it (comment POST awaits the notification before the response is flushed).
-  const res = await fetch(PLUNK_API_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${process.env.PLUNK_API_KEY}`,
-    },
-    body: JSON.stringify({ to, from, subject, body }),
-    signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
-  });
-
-  if (!res.ok) {
-    const error = await res.text();
-    throw new Error(`Plunk email failed (${res.status}): ${error}`);
-  }
+  const text = `${subject}\n\n${plain.detail}\n`;
+  const sent = await deliver({ to, from, subject, html, text });
+  if (!sent) console.log(`\n[${plain.label}] ${to}\n${plain.detail}\n`);
 }
 
 export async function sendMagicLinkEmail(
@@ -141,7 +122,7 @@ export async function sendReplyNotificationEmail(
           </p>
         </div>
       `,
-    { label: "Reply Notification", detail: opts.docUrl }
+    { label: "Reply Notification", detail: `${opts.docUrl}\n\nUnsubscribe: ${opts.unsubUrl}` }
   );
 }
 

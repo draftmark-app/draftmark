@@ -60,11 +60,13 @@ npm test                        # Run all tests
 
 The app has two builds from one codebase: `next build` (Docker/Kamal, Postgres; what production runs) and `npm run build:vinext` (Cloudflare Workers with vinext, D1).
 
-- `x.workers.ts` next to `x.ts` replaces it in the Workers build (`vite.config.ts`). Used for the Prisma client and the rate-limit store.
+- `x.workers.ts` next to `x.ts` replaces it in the Workers build (`vite.config.ts`). Used for the Prisma client, the rate-limit store and email (Plunk on Node, Cloudflare Email Sending on Workers).
 - `cloudflare.config.ts` defines the Worker, its D1 databases (production, preview, test) and the `RateLimiter` Durable Object (`cloudflare/rate-limiter.ts`).
 - Edit only `prisma/schema.prisma`; `npm run d1:generate` derives the D1 schema. Schema changes also need a SQL file in `prisma/d1/migrations`.
 - Atomic writes: `prisma.$transaction([...])` with only `createMany`/`updateMany`/`deleteMany`. Anything else throws on D1 (`src/lib/d1-adapter.ts`).
 - Work that runs after the response must use `after()`; Workers cancels unawaited promises.
+- Previews log emails instead of sending them, unless `PREVIEW_EMAIL_TO` is set when deploying; then they can write to that address only.
+- `scripts/copy-postgres-to-d1.mjs` copies production into D1 and verifies every row by hash.
 - Tests: `npm run test:server:workers`, then `npm run test:integration:workers`.
 
 ## Project Structure

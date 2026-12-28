@@ -3,8 +3,12 @@
 declare module "cloudflare:workers" {
   import type { D1Database, DurableObjectState } from "@cloudflare/workers-types";
   import type { RateLimitResult } from "@/lib/fixed-window";
+  import type { Email } from "@/lib/email-transport";
 
-  export const env: { DB: D1Database };
+  export const env: {
+    DB: D1Database;
+    EMAIL?: { send(email: Email): Promise<{ messageId: string }> };
+  };
 
   export const exports: {
     RateLimiter: {

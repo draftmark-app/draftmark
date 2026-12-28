@@ -11,6 +11,21 @@ const DATABASE = {
 // Set by `test:server:workers`.
 const isTest = process.env.WORKERS_TEST === "1";
 
+// Previews are public, so they only send email when this names the one address
+// they may write to. Without it they log emails instead.
+const previewEmailTo = process.env.PREVIEW_EMAIL_TO;
+
+function emailBinding(isPreview: boolean) {
+  const allowedSenderAddresses = ["login@draftmark.app", "notifications@draftmark.app"];
+  if (isTest) return null;
+  if (!isPreview) return bindings.sendEmail({ allowedSenderAddresses });
+  if (!previewEmailTo) return null;
+  return bindings.sendEmail({
+    allowedSenderAddresses,
+    allowedDestinationAddresses: [previewEmailTo],
+  });
+}
+
 export default defineConfig(({ isPreview }) => ({
   worker: defineWorker({
     name: "draftmark",
@@ -27,6 +42,7 @@ export default defineConfig(({ isPreview }) => ({
       DB: bindings.d1({
         id: isTest ? DATABASE.test : isPreview ? DATABASE.preview : DATABASE.production,
       }),
+      EMAIL: emailBinding(isPreview),
       JWT_SECRET: bindings.secret(),
       ...(isTest && { RATE_LIMIT_DISABLED: bindings.text("1") }),
     },
