@@ -508,7 +508,7 @@ paths:
         the inverse of the export manifest) and the server creates a new
         collection with one doc per concept document, ordered and labelled from
         the bundle's `index.md`. Intra-bundle concept links are rewritten to the
-        new docs' share URLs. Max 100 files. `visibility: private` requires an
+        new docs' share URLs. Max 100 files and 10 MB. `visibility: private` requires an
         authenticated account (account API key or session).
       tags: [Collections]
       security:
@@ -565,6 +565,8 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "413":
+          description: The import bundle is larger than 10 MB.
 
   /collections/{slug}:
     parameters:

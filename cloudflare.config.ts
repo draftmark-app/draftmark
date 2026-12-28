@@ -1,10 +1,17 @@
-import { bindings, defineConfig, defineWorker } from "cf/config";
+import { bindings, defineConfig, defineWorker, exports } from "cf/config";
 
-// Set the variable only to run the integration tests against `start:vinext`.
-const testVars =
-  process.env.RATE_LIMIT_DISABLED === "1" ? { RATE_LIMIT_DISABLED: bindings.text("1") } : {};
+const DATABASE = {
+  production: "e24a80d2-6f3f-4cc4-87ba-aacb2619e0d1",
+  // Shared by all previews. Must never hold production data.
+  preview: "cb6a5818-460b-4a43-a2da-2f5590c80620",
+  // Exists only locally, so a test build can't be deployed.
+  test: "00000000-0000-4000-8000-000000000000",
+};
 
-export default defineConfig({
+// Set by `test:server:workers`.
+const isTest = process.env.WORKERS_TEST === "1";
+
+export default defineConfig(({ isPreview }) => ({
   worker: defineWorker({
     name: "draftmark",
     entrypoint: "./cloudflare/worker.ts",
@@ -17,9 +24,14 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
-      DATABASE_URL: bindings.secret(),
+      DB: bindings.d1({
+        id: isTest ? DATABASE.test : isPreview ? DATABASE.preview : DATABASE.production,
+      }),
       JWT_SECRET: bindings.secret(),
-      ...testVars,
+      ...(isTest && { RATE_LIMIT_DISABLED: bindings.text("1") }),
+    },
+    exports: {
+      RateLimiter: exports.durableObject({ storage: "sqlite" }),
     },
   }),
-});
+}));

@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { env } from "cloudflare:workers";
 import { PrismaClient } from "@/generated/prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
+import { atomicD1 } from "./d1-adapter";
 
 // Workers build only (see vite.config.ts); Node uses prisma.ts.
 //
@@ -17,9 +18,7 @@ export function withRequestPrisma<T>(fn: () => T): T {
 function requestClient(): PrismaClient {
   const scope = requestScope.getStore();
   if (!scope) throw new Error("Prisma was used outside a request");
-  scope.client ??= new PrismaClient({
-    adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL!, max: 5 }),
-  });
+  scope.client ??= new PrismaClient({ adapter: atomicD1(env.DB) });
   return scope.client;
 }
 

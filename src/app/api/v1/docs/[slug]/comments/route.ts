@@ -75,7 +75,7 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
 
 export async function POST(request: NextRequest, { params }: RouteContext) {
   const { slug } = await params;
-  const limited = enforceRateLimit(request, LIMITS.comment.bucket, LIMITS.comment.limit, LIMITS.comment.windowMs);
+  const limited = await enforceRateLimit(request, LIMITS.comment.bucket, LIMITS.comment.limit, LIMITS.comment.windowMs);
   if (limited) return limited;
 
   const { doc, authorized } = await findDocWithReadAccess(slug, request);

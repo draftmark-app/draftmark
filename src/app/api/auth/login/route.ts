@@ -2,10 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { generateLoginToken, hashToken } from "@/lib/tokens";
 import { sendMagicLinkEmail } from "@/lib/email";
+import { findOrCreate } from "@/lib/find-or-create";
 import { enforceRateLimit, LIMITS } from "@/lib/ratelimit";
 
 export async function POST(request: NextRequest) {
-  const limited = enforceRateLimit(request, LIMITS.login.bucket, LIMITS.login.limit, LIMITS.login.windowMs);
+  const limited = await enforceRateLimit(request, LIMITS.login.bucket, LIMITS.login.limit, LIMITS.login.windowMs);
   if (limited) return limited;
 
   const body = await request.json().catch(() => null);
@@ -26,12 +27,10 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Upsert user
-  const user = await prisma.user.upsert({
-    where: { email },
-    update: {},
-    create: { email },
-  });
+  const user = await findOrCreate(
+    () => prisma.user.findUnique({ where: { email } }),
+    () => prisma.user.create({ data: { email } })
+  );
 
   // Create login token (15 min expiry)
   const rawToken = generateLoginToken();

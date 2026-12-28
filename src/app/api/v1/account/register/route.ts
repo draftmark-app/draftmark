@@ -9,7 +9,7 @@ import { sendMagicLinkEmail } from "@/lib/email";
 import { enforceRateLimit, LIMITS } from "@/lib/ratelimit";
 
 export async function POST(request: NextRequest) {
-  const limited = enforceRateLimit(request, LIMITS.register.bucket, LIMITS.register.limit, LIMITS.register.windowMs);
+  const limited = await enforceRateLimit(request, LIMITS.register.bucket, LIMITS.register.limit, LIMITS.register.windowMs);
   if (limited) return limited;
 
   const body = await request.json().catch(() => null);

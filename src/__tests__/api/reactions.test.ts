@@ -66,6 +66,22 @@ describe("Reactions API", () => {
     expect(data.reactions.check).toBe(1);
   });
 
+  it("POST /reactions accepts identical reactions sent at the same moment", async () => {
+    const { doc } = await createTestDoc();
+    const responses = await Promise.all(
+      Array.from({ length: 15 }, () =>
+        fetch(`${BASE_URL}/api/v1/docs/${doc.slug}/reactions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ emoji: "check" }),
+        })
+      )
+    );
+    expect(responses.map((r) => r.status)).toEqual(Array(15).fill(201));
+    const ids = await Promise.all(responses.map(async (r) => (await r.json()).id));
+    expect(new Set(ids).size).toBe(1);
+  });
+
   it("POST /reactions allows different emojis from same identifier", async () => {
     const { doc } = await createTestDoc();
 

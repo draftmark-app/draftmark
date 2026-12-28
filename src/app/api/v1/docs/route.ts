@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { generateSlug, generateSeoSlug } from "@/lib/slug";
@@ -8,7 +9,7 @@ import { enforceRateLimit, LIMITS } from "@/lib/ratelimit";
 import { validateContent, validateTitle, validateVersionNote, validateMeta } from "@/lib/validation";
 
 export async function POST(request: NextRequest) {
-  const limited = enforceRateLimit(request, LIMITS.createDoc.bucket, LIMITS.createDoc.limit, LIMITS.createDoc.windowMs);
+  const limited = await enforceRateLimit(request, LIMITS.createDoc.bucket, LIMITS.createDoc.limit, LIMITS.createDoc.windowMs);
   if (limited) return limited;
 
   const body = await request.json().catch(() => null);
@@ -90,36 +91,40 @@ export async function POST(request: NextRequest) {
     ? await generateSeoSlug(resolvedTitle, slug)
     : null;
 
-  const doc = await prisma.doc.create({
-    data: {
-      slug,
-      seoSlug,
-      title: resolvedTitle,
-      content,
-      visibility,
-      magicToken: hashToken(rawMagicToken),
-      apiKey: hashToken(rawApiKey),
-      shareToken: rawShareToken,
-      expectedReviews: expected_reviews ?? null,
-      reviewDeadline: review_deadline ? new Date(review_deadline) : null,
-      meta: meta ?? undefined,
-      userId: user?.id ?? null,
-      versions: {
-        create: {
+  // createMany, because D1 can only commit writes whose result isn't needed
+  // before the commit (see d1-adapter.ts).
+  const id = randomUUID();
+  await prisma.$transaction([
+    prisma.doc.createMany({
+      data: [
+        {
+          id,
+          slug,
+          seoSlug,
+          title: resolvedTitle,
           content,
-          versionNote: version_note || null,
-          versionNumber: 1,
+          visibility,
+          magicToken: hashToken(rawMagicToken),
+          apiKey: hashToken(rawApiKey),
+          shareToken: rawShareToken,
+          expectedReviews: expected_reviews ?? null,
+          reviewDeadline: review_deadline ? new Date(review_deadline) : null,
+          meta: meta ?? undefined,
+          userId: user?.id ?? null,
         },
-      },
-    },
-  });
+      ],
+    }),
+    prisma.docVersion.createMany({
+      data: [{ docId: id, content, versionNote: version_note || null, versionNumber: 1 }],
+    }),
+  ]);
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || new URL(request.url).origin;
-  const docUrl = `${baseUrl}/share/${doc.slug}`;
+  const docUrl = `${baseUrl}/share/${slug}`;
 
   return NextResponse.json(
     {
-      slug: doc.slug,
+      slug,
       url: docUrl,
       magic_token: rawMagicToken,
       api_key: rawApiKey,

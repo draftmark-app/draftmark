@@ -41,6 +41,19 @@ npm run test:watch
 
 Tests are split into unit tests (no DB) and integration tests (with DB). Integration tests run sequentially to avoid cleanup race conditions.
 
+The app also builds for Cloudflare Workers, with D1 instead of Postgres. CI runs the same integration tests there; to run them locally:
+
+```bash
+npm run test:server:workers        # Build and serve the Worker on port 3333
+npm run test:integration:workers   # In another terminal
+```
+
+## Changing the database
+
+- `prisma/schema.prisma` is the only schema to edit. The D1 one is generated from it by `npm run d1:generate`.
+- Every schema change needs two migrations: `npx prisma migrate dev` for Postgres, and a new numbered SQL file in `prisma/d1/migrations` for D1 (SQLite).
+- Writes that must succeed or fail together go in `prisma.$transaction([...])` using only `createMany`, `updateMany` and `deleteMany`. D1 can't return rows in the middle of a transaction, so anything else throws there (see `src/lib/d1-adapter.ts`).
+
 ## Making changes
 
 1. Fork the repo and create a branch from `main`

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { findDocWithReadAccess, checkAcceptingFeedback, getAuthenticatedUser } from "@/lib/auth";
 import { feedbackIdentity } from "@/lib/identity";
 import { enforceRateLimit, LIMITS } from "@/lib/ratelimit";
+import { findOrCreate } from "@/lib/find-or-create";
 
 type RouteContext = { params: Promise<{ slug: string }> };
 
@@ -45,7 +46,7 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
 
 export async function POST(request: NextRequest, { params }: RouteContext) {
   const { slug } = await params;
-  const limited = enforceRateLimit(request, LIMITS.review.bucket, LIMITS.review.limit, LIMITS.review.windowMs);
+  const limited = await enforceRateLimit(request, LIMITS.review.bucket, LIMITS.review.limit, LIMITS.review.windowMs);
   if (limited) return limited;
 
   const { doc, authorized } = await findDocWithReadAccess(slug, request);
@@ -72,22 +73,19 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
   const user = await getAuthenticatedUser(request);
   const identifier = user ? `acct:${user.id}` : feedbackIdentity(request);
 
-  // Upsert: one review per identity per doc
-  const review = await prisma.review.upsert({
-    where: {
-      docId_identifier: {
-        docId: doc.id,
-        identifier,
-      },
-    },
-    update: {},
-    create: {
-      docId: doc.id,
-      reviewerName: body.reviewer_name || "anonymous",
-      reviewerType: body.reviewer_type === "agent" ? "agent" : "human",
-      identifier,
-    },
-  });
+  // One review per identity per doc
+  const key = { docId: doc.id, identifier };
+  const review = await findOrCreate(
+    () => prisma.review.findUnique({ where: { docId_identifier: key } }),
+    () =>
+      prisma.review.create({
+        data: {
+          ...key,
+          reviewerName: body.reviewer_name || "anonymous",
+          reviewerType: body.reviewer_type === "agent" ? "agent" : "human",
+        },
+      })
+  );
 
   return NextResponse.json(
     {

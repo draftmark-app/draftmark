@@ -3,14 +3,6 @@ generator client {
   output   = "../src/generated/prisma"
 }
 
-// Workers forbids compiling wasm from bytes, which the Node client does. This
-// one imports it as a module; vite.config.ts swaps it in for the Workers build.
-generator clientWorkerd {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma-workerd"
-  runtime  = "workerd"
-}
-
 datasource db {
   provider = "postgresql"
 }

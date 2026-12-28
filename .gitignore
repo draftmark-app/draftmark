@@ -47,6 +47,7 @@ config/deploy.yml
 next-env.d.ts
 
 /src/generated/
+/prisma/d1/schema.prisma
 
 # draftmark agent context
 .draftmark.json
