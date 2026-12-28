@@ -102,7 +102,7 @@ Slugs are nanoid, 8 chars, URL-safe. Visibility is "public" or "private" (magic 
 
 Base: `/api/v1`. Auth via `Authorization: Bearer {api_key}` for read ops on private docs. `X-Magic-Token` header or `?token=` param for write ops (PATCH/DELETE).
 
-**Links need an account:** creating, editing or importing a doc with links to other websites needs an account with a confirmed email (401 anonymous, 403 unconfirmed). `src/lib/web-links.ts` finds the links with the same parser that renders docs; `checkWebLinks` in `src/lib/auth.ts` holds the rule. Any new way to write doc content must call it. New accounts from throwaway email services are refused (`src/lib/disposable-email.ts`, off unless `DISPOSABLE_EMAIL_LIST_URL` is set).
+**Links need an account:** creating, editing or importing a doc with links to other websites, or posting them in a comment on a public doc, needs an account with a confirmed email (401 anonymous, 403 unconfirmed). `src/lib/web-links.ts` finds the links with the same parser that renders docs; `checkWebLinks` in `src/lib/auth.ts` holds the rule. Any new way to write doc or comment text must call it. Comments on private docs are exempt: only invited people can see them. New accounts from throwaway email services are refused (`src/lib/disposable-email.ts`, off unless `DISPOSABLE_EMAIL_LIST_URL` is set).
 
 Key endpoints:
 - `POST /docs` — Create doc (accepts content, visibility, expected_reviews, review_deadline, meta)

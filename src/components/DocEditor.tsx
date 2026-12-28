@@ -27,21 +27,6 @@ type Props = {
   children?: React.ReactNode;
 };
 
-/** Shown when someone without an account publishes a link to another website. */
-export function LinkNeedsAccount({ link }: { link: string }) {
-  return (
-    <>
-      To keep spam out, you need an account to link to other websites, like{" "}
-      <span className="blocked-link">{link}</span>.{" "}
-      {/* A new tab, so the text here isn't lost. */}
-      <a href="/login" target="_blank">
-        Sign in
-      </a>{" "}
-      in a new tab, then come back and publish.
-    </>
-  );
-}
-
 /** The writing screen, shared by new and edit. */
 export default function DocEditor({
   heading,

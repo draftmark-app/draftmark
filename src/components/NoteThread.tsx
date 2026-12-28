@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import CommentMarkdown from "./CommentMarkdown";
+import LinkNeedsAccount from "./LinkNeedsAccount";
 import { useToast } from "./Toast";
 import { timeAgo } from "@/lib/format";
-import type { CommentsApi, DocComment, Thread } from "@/lib/useComments";
+import type { CommentsApi, DocComment, PostFailure, Thread } from "@/lib/useComments";
 import type { Reviewer } from "@/lib/useReviewerName";
 
 export type NoteContext = {
@@ -190,12 +191,14 @@ function ReplyForm({
   const [body, setBody] = useState("");
   const [email, setEmail] = useState("");
   const [sending, setSending] = useState(false);
+  const [failure, setFailure] = useState<PostFailure | null>(null);
   const { showToast } = useToast();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!body.trim()) return;
     setSending(true);
+    setFailure(null);
     const result = await comments.post({
       body: body.trim(),
       author: reviewer.name.trim() || undefined,
@@ -203,7 +206,7 @@ function ReplyForm({
       notify_email: email.trim() || undefined,
     });
     setSending(false);
-    if (!result.ok) return showToast(result.error);
+    if (!result.ok) return setFailure(result);
     reviewer.persistName(reviewer.name);
     showToast(
       result.notifyPending
@@ -225,6 +228,7 @@ function ReplyForm({
         autoFocus
       />
       <NameAndEmail reviewer={reviewer} email={email} setEmail={setEmail} />
+      <NoteError failure={failure} />
       <div className="note-form-actions">
         <button
           type="submit"
@@ -238,6 +242,19 @@ function ReplyForm({
         </button>
       </div>
     </form>
+  );
+}
+
+export function NoteError({ failure }: { failure: PostFailure | null }) {
+  if (!failure) return null;
+  return (
+    <p className="form-error" role="alert">
+      {failure.blockedLink ? (
+        <LinkNeedsAccount link={failure.blockedLink} />
+      ) : (
+        failure.error
+      )}
+    </p>
   );
 }
 

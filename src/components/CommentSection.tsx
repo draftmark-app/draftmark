@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import NoteThread, { NameAndEmail, type NoteContext } from "./NoteThread";
+import NoteThread, { NameAndEmail, NoteError, type NoteContext } from "./NoteThread";
 import { useToast } from "./Toast";
-import type { Thread } from "@/lib/useComments";
+import type { PostFailure, Thread } from "@/lib/useComments";
 
 type Props = {
   slug: string;
@@ -49,21 +49,21 @@ function GeneralNoteForm({ context: { comments, reviewer } }: { context: NoteCon
   const [body, setBody] = useState("");
   const [email, setEmail] = useState("");
   const [sending, setSending] = useState(false);
-  const [error, setError] = useState("");
+  const [failure, setFailure] = useState<PostFailure | null>(null);
   const { showToast } = useToast();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!body.trim()) return;
     setSending(true);
-    setError("");
+    setFailure(null);
     const result = await comments.post({
       body: body.trim(),
       author: reviewer.name.trim() || undefined,
       notify_email: email.trim() || undefined,
     });
     setSending(false);
-    if (!result.ok) return setError(result.error);
+    if (!result.ok) return setFailure(result);
     setBody("");
     setEmail("");
     reviewer.persistName(reviewer.name);
@@ -87,7 +87,7 @@ function GeneralNoteForm({ context: { comments, reviewer } }: { context: NoteCon
       <div className="note-form-row">
         <NameAndEmail reviewer={reviewer} email={email} setEmail={setEmail} />
       </div>
-      {error && <p className="form-error" role="alert">{error}</p>}
+      <NoteError failure={failure} />
       <button type="submit" className="btn-primary" disabled={sending || !body.trim()}>
         {sending ? "Posting…" : "Post note"}
       </button>

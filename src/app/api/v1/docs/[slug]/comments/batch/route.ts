@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import {
   findDocWithReadAccess,
   checkAcceptingFeedback,
+  checkWebLinks,
   isDocOwner,
   getAuthenticatedUser,
 } from "@/lib/auth";
@@ -88,6 +89,16 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
     parsed.push({ anchorRef: anchorRef.value, crossRefLine: crossRefLine.value });
   }
 
+  const user = await getAuthenticatedUser(request);
+
+  // Private docs are only seen by people who were given the link.
+  if (doc.visibility === "public") {
+    for (const c of body.comments) {
+      const linksRejected = checkWebLinks(request, user, c.body);
+      if (linksRejected) return linksRejected;
+    }
+  }
+
   // Validate parent_ids up front (mirrors the single-POST contract): every
   // referenced parent must be an existing comment on THIS doc, so a batch can't
   // thread replies under another doc's comment (which would misattribute the
@@ -117,7 +128,6 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
     orderBy: { versionNumber: "desc" },
   });
 
-  const user = await getAuthenticatedUser(request);
   const identifier = commentIdentity(request, user);
 
   try {

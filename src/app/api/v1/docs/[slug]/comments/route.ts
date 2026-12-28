@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import {
   findDocWithReadAccess,
   checkAcceptingFeedback,
+  checkWebLinks,
   isDocOwner,
   getAuthenticatedUser,
 } from "@/lib/auth";
@@ -120,6 +121,14 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: crossRefLine.error }, { status: 400 });
   }
 
+  const user = await getAuthenticatedUser(request);
+
+  // Private docs are only seen by people who were given the link.
+  if (doc.visibility === "public") {
+    const linksRejected = checkWebLinks(request, user, body.body);
+    if (linksRejected) return linksRejected;
+  }
+
   // Get current version number
   const latestVersion = await prisma.docVersion.findFirst({
     where: { docId: doc.id },
@@ -139,7 +148,6 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
     }
   }
 
-  const user = await getAuthenticatedUser(request);
   const comment = await prisma.comment.create({
     data: {
       docId: doc.id,

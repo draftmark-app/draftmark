@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Nav from "@/components/Nav";
-import DocEditor, { LinkNeedsAccount, type DraftFields } from "@/components/DocEditor";
+import DocEditor, { type DraftFields } from "@/components/DocEditor";
+import LinkNeedsAccount from "@/components/LinkNeedsAccount";
 
 export default function EditDocPage() {
   const params = useParams<{ slug: string }>();

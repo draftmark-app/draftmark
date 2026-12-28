@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useToast } from "./Toast";
-import type { NoteContext } from "./NoteThread";
+import { NoteError, type NoteContext } from "./NoteThread";
+import type { PostFailure } from "@/lib/useComments";
 
 type Anchor =
   | { anchor_type: "line"; anchor_ref: number }
@@ -20,19 +21,21 @@ export default function InlineCommentForm({
 }) {
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
+  const [failure, setFailure] = useState<PostFailure | null>(null);
   const { showToast } = useToast();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!body.trim()) return;
     setSending(true);
+    setFailure(null);
     const result = await comments.post({
       ...anchor,
       body: body.trim(),
       author: reviewer.name.trim() || undefined,
     });
     setSending(false);
-    if (!result.ok) return showToast(result.error);
+    if (!result.ok) return setFailure(result);
     reviewer.persistName(reviewer.name);
     showToast("Note posted");
     onDone();
@@ -65,6 +68,7 @@ export default function InlineCommentForm({
         value={reviewer.name}
         onChange={(e) => reviewer.setName(e.target.value)}
       />
+      <NoteError failure={failure} />
       <div className="note-form-actions">
         <button
           type="submit"
