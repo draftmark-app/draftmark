@@ -29,6 +29,8 @@ type Deployment = {
    * account with this address can delete anyone's public docs.
    */
   moderationEmail?: string;
+  /** Served at /{key}.txt, so search engines accept updates through IndexNow. */
+  indexNowKey?: string;
   /** Cloud region closest to the database, e.g. "aws:eu-central-1". */
   region?: string;
 };
@@ -120,8 +122,10 @@ export default defineConfig(({ isPreview, mode }) => {
           DISPOSABLE_EMAIL_LIST_URL: bindings.text(target.disposableEmailListUrl),
         }),
         ...(live?.moderationEmail && { MODERATION_EMAIL: bindings.text(live.moderationEmail) }),
+        ...(live?.indexNowKey && { INDEXNOW_KEY: bindings.text(live.indexNowKey) }),
         ...(isTest && {
           MODERATION_EMAIL: bindings.text("moderator@draftmark.test"),
+          INDEXNOW_KEY: bindings.text("indexnow-test-key"),
           RATE_LIMIT_DISABLED: bindings.text("1"),
           DISPOSABLE_EMAIL_LIST_URL: bindings.text("data:,throwaway.test"),
         }),
