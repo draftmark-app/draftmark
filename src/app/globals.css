@@ -714,6 +714,9 @@ h2:hover > .collapse-btn, .collapse-btn:focus-visible, .collapse-btn[aria-expand
 .editor-page { max-width: calc(1080px + 2 * var(--edge)); margin: 0 auto; padding: 20px var(--edge) 80px; }
 .editor-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 14px 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); }
 .editor-bar h1 { font-size: 16px; font-weight: 700; letter-spacing: 0; }
+.editor-bar .form-error { flex-basis: 100%; }
+.form-error a { text-decoration: underline; }
+.blocked-link { overflow-wrap: anywhere; }
 .editor-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .editor-title { width: 100%; padding: 28px 0 10px; border: 0; background: none; color: inherit; font: 800 clamp(28px, 3.6vw, 40px)/1.15 var(--font-sans), sans-serif; letter-spacing: -0.035em; }
 .editor-title::placeholder { color: var(--struck); opacity: 1; }

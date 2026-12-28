@@ -33,9 +33,9 @@ const githubGist: Comparison = {
   slug: "github-gist",
   competitor: "GitHub Gist",
   metaDescription:
-    "Draftmark vs GitHub Gist for sharing markdown: inline comments, review tracking, agent-friendly REST API, and no account required. See how they compare.",
+    "Draftmark vs GitHub Gist for sharing markdown: inline comments, review tracking, agent-friendly REST API, and no account needed to start. See how they compare.",
   ogDescription:
-    "Share markdown with inline comments, review tracking, and a full REST API — no account required.",
+    "Share markdown with inline comments, review tracking, and a full REST API. No account needed to start.",
   heroDesc: (
     <>
       GitHub Gist is great for dropping a snippet online. But if you want people

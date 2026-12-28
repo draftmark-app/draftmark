@@ -12,14 +12,14 @@ import SiteFooter from "@/components/SiteFooter";
 export const metadata = {
   title: "Share Markdown Online",
   description:
-    "Share markdown online with a clean link in seconds. Paste or write markdown, get a shareable URL, and collect inline comments and reviews — no account required.",
+    "Share markdown online with a clean link in seconds. Paste or write markdown, get a shareable URL, and collect inline comments and reviews. No account needed to start.",
   alternates: {
     canonical: "/share-markdown-online",
   },
   openGraph: {
     title: "Share Markdown Online — Draftmark",
     description:
-      "Paste markdown, get a shareable link, collect feedback. No account required.",
+      "Paste markdown, get a shareable link, collect feedback. No account needed to start.",
   },
 };
 
@@ -34,7 +34,7 @@ const faq = [
   },
   {
     q: "Do I need an account to share markdown?",
-    a: "No. You can create and share a doc without signing up. You get a private magic link to edit it and, optionally, an API key for programmatic access.",
+    a: "No, unless your doc is private or links to other websites, which needs a free account to keep spam out. You get a private magic link to edit it and, optionally, an API key for programmatic access.",
   },
   {
     q: "Can I share markdown from the command line or an AI agent?",
@@ -176,10 +176,11 @@ export default function ShareMarkdownOnlinePage() {
             </p>
           </div>
           <div>
-            <h3>No account required</h3>
+            <h3>No account to start</h3>
             <p>
-              Create and share without signing up. Readers don&apos;t need an
-              account to view or comment on public docs.
+              Create and share without signing up. You only need an account for
+              private docs and links to other websites. Readers don&apos;t need
+              one to view or comment on public docs.
             </p>
           </div>
           <div>

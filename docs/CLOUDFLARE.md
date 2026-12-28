@@ -68,6 +68,7 @@ The file is ignored by git. It holds no secrets, only what is specific to your i
 | `databaseId` | The production database |
 | `previewDatabaseId` | Optional. The database that all previews share |
 | `staticFilesId` | Recommended. The KV namespace for the scripts and styles of every release |
+| `disposableEmailListUrl` | Optional. Refuses new accounts from the email domains on this list, one per line. The Worker fetches it at most once a day while running, and lets people in if it can't. The example uses [disposable-email-domains](https://github.com/disposable/disposable-email-domains). Its `strict` lists also block Outlook, Hotmail and Proton |
 | `region` | Optional. The [cloud region](https://developers.cloudflare.com/workers/configuration/placement/) closest to your database |
 
 To find `region`, see where D1 put your database, then pick a cloud region near that airport code:

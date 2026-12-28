@@ -4,6 +4,7 @@ import {
   authorizeWithMagicToken,
   getAuthenticatedUser,
   canAccessPrivateResources,
+  checkWebLinks,
   getDocAccessForRequest,
 } from "@/lib/auth";
 import { generateShareToken } from "@/lib/tokens";
@@ -163,6 +164,15 @@ export async function PATCH(
     (version_note !== undefined ? validateVersionNote(version_note) : null);
   if (validationError) {
     return NextResponse.json({ error: validationError }, { status: 400 });
+  }
+
+  if (content !== undefined) {
+    // An account's docs are published in its name, whoever holds the magic token.
+    const author = ownerDoc!.userId
+      ? await prisma.user.findUnique({ where: { id: ownerDoc!.userId } })
+      : await getAuthenticatedUser(request);
+    const linksRejected = checkWebLinks(request, author, content, ownerDoc!.content);
+    if (linksRejected) return linksRejected;
   }
 
   // Get current version number

@@ -163,7 +163,7 @@ export default function Home() {
               <h3>Publish</h3>
               <p>
                 You get a link to send and a token to edit with. No account
-                needed for public docs.
+                needed, unless your doc links to other websites.
               </p>
               <pre className="code">
                 <span className="code-method">$</span> dm create plan.md{"\n"}

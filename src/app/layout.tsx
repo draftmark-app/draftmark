@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     template: "%s | Draftmark",
   },
   description:
-    "Share markdown docs with humans and AI agents. Inline comments, reactions, reviews, and a full REST API. No account required.",
+    "Share markdown docs with humans and AI agents. Inline comments, reactions, reviews, and a full REST API. No account needed to start.",
   keywords: [
     "markdown sharing",
     "async collaboration",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     type: "website",
     title: "Draftmark — Markdown sharing for async collaboration",
     description:
-      "Share markdown docs with humans and AI agents. Inline comments, reactions, reviews, and a full REST API. No account required.",
+      "Share markdown docs with humans and AI agents. Inline comments, reactions, reviews, and a full REST API. No account needed to start.",
     url: BASE_URL,
   },
   twitter: {

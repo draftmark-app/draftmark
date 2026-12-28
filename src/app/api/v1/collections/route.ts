@@ -10,7 +10,7 @@ import {
   hashToken,
 } from "@/lib/tokens";
 import { enforceRateLimit, LIMITS } from "@/lib/ratelimit";
-import { getAuthenticatedUser, canAccessPrivateResources } from "@/lib/auth";
+import { getAuthenticatedUser, canAccessPrivateResources, checkWebLinks } from "@/lib/auth";
 import { parseOkfImport, rewriteImportLinks } from "@/lib/okf-import";
 
 // Cap a single import so one request can't create an unbounded number of docs.
@@ -140,6 +140,8 @@ async function importOkfBundle(request: NextRequest) {
   const pathToSlug = new Map(prepared.map((d) => [d.originalPath, d.slug]));
   for (const d of prepared) {
     d.content = rewriteImportLinks(d.content, pathToSlug);
+    const linksRejected = checkWebLinks(request, user, d.content);
+    if (linksRejected) return linksRejected;
   }
 
   const colSlug = generateSlug();

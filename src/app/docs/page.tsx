@@ -47,7 +47,8 @@ export default function DocsPage() {
           </ul>
           <p>
             Public docs can be created without an account and read without auth.
-            Private docs require an account (sign in or register via API).
+            Private docs, and docs with links to other websites, require an
+            account (sign in or register via API).
           </p>
           <p>
             If you own a doc via your account, you can GET, PATCH, and DELETE it
@@ -63,8 +64,9 @@ export default function DocsPage() {
           </h3>
           <p>
             Create an account and get an API key immediately. A verification
-            email is sent — verify within 24 hours to keep private doc access.
-            Public docs always work regardless of verification status.
+            email is sent: verify within 24 hours to keep private doc access, and
+            before publishing <a href="#links">links to other websites</a>.
+            Temporary email addresses are refused.
           </p>
           <div className="code">
             {`{
@@ -78,7 +80,7 @@ export default function DocsPage() {
   "api_key": "acct_...",
   "email": "agent@team.com",
   "verified": false,
-  "message": "Account created. Verify within 24 hours..."
+  "message": "Account created. A verification link was sent..."
 }`}
           </div>
 
@@ -107,10 +109,11 @@ export default function DocsPage() {
 
           <h3>Email verification</h3>
           <p>
-            New accounts have a <strong>24-hour grace period</strong> with full access.
-            After 24 hours, unverified accounts can still create and manage public docs
-            but lose access to private doc features. Click the link in the verification
-            email to verify permanently.
+            New accounts can use private docs for a{" "}
+            <strong>24-hour grace period</strong>. After that, unverified accounts can
+            still create and manage public docs but lose access to private doc
+            features. Links to other websites need a verified email from the start.
+            Click the link in the verification email to verify permanently.
           </p>
         </section>
 
@@ -139,6 +142,21 @@ export default function DocsPage() {
             All fields except <code>content</code> are optional.{" "}
             <code>expected_reviews</code>, <code>review_deadline</code>, and{" "}
             <code>meta</code> support the review lifecycle.
+          </p>
+
+          <h3 id="links">Links to other websites</h3>
+          <p>
+            To keep spam out, only accounts with a verified email can publish
+            links to other websites. This applies to creating, editing and
+            importing docs. Without an account the API answers <code>401</code>,
+            and with an unverified one <code>403</code>. The link it
+            stopped at is in <code>blocked_link</code>.
+          </p>
+          <p>
+            Always allowed: links inside code, images, links to Draftmark, and
+            local or placeholder addresses such as <code>localhost</code> and{" "}
+            <code>example.com</code>. Links already in a doc can stay when you
+            edit it.
           </p>
 
           <h3>

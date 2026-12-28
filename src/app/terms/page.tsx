@@ -55,6 +55,7 @@ export default function TermsPage() {
         <h2>Acceptable use</h2>
         <p>Don&apos;t use Draftmark to:</p>
         <ul>
+          <li>Post spam, or docs that exist to promote links.</li>
           <li>Host malware, phishing pages, or illegal content.</li>
           <li>Abuse the API with excessive automated requests.</li>
           <li>Impersonate others in comments.</li>

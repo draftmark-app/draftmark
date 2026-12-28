@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { generateSlug, generateSeoSlug } from "@/lib/slug";
 import { generateMagicToken, generateApiKey, generateShareToken, hashToken } from "@/lib/tokens";
 import { extractTitleFromContent } from "@/lib/markdown";
-import { getAuthenticatedUser, canAccessPrivateResources } from "@/lib/auth";
+import { getAuthenticatedUser, canAccessPrivateResources, checkWebLinks } from "@/lib/auth";
 import { enforceRateLimit, LIMITS } from "@/lib/ratelimit";
 import { validateContent, validateTitle, validateVersionNote, validateMeta } from "@/lib/validation";
 
@@ -61,6 +61,9 @@ export async function POST(request: NextRequest) {
       { status: 403 }
     );
   }
+
+  const linksRejected = checkWebLinks(request, user, content);
+  if (linksRejected) return linksRejected;
 
   const slug = generateSlug();
   const rawMagicToken = generateMagicToken();
