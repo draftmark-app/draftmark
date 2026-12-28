@@ -24,7 +24,10 @@ type Deployment = {
   staticFilesId?: string;
   /** Refuses new accounts from the email domains listed here, one per line. */
   disposableEmailListUrl?: string;
-  /** Gets a daily email with new public docs of new accounts, to spot spam. */
+  /**
+   * Gets a daily email with new public docs of new accounts, to spot spam. The
+   * account with this address can delete anyone's public docs.
+   */
   moderationEmail?: string;
   /** Cloud region closest to the database, e.g. "aws:eu-central-1". */
   region?: string;

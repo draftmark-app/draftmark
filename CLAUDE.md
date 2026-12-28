@@ -106,6 +106,8 @@ Base: `/api/v1`. Auth via `Authorization: Bearer {api_key}` for read ops on priv
 
 **Explore and search engines:** only public docs of accounts that confirmed their email at least 7 days ago are listed on Explore, indexable (at `/public/{seoSlug}`) and in the sitemap. The rule is in `src/lib/listing.ts`. On Cloudflare, `moderationEmail` gets a daily email with new docs of new accounts, each reported once (`src/lib/new-docs-report.ts`, run by `scheduled` in `cloudflare/worker.ts`). `/share`, `/c` and all anonymous docs stay `noindex`.
 
+**Moderation:** the account of `MODERATION_EMAIL` (`moderationEmail` on Cloudflare) sees a Delete button on other people's public docs. `isModerator` in `src/lib/moderation.ts` takes the session's user only, so an account API key can't do it.
+
 Key endpoints:
 - `POST /docs` — Create doc (accepts content, visibility, expected_reviews, review_deadline, meta)
 - `GET /docs/:slug` — Get doc with metadata (includes computed fields: review_complete, review_expired, accepting_feedback). Owner-only fields (meta, views_count) require `?token=` magic_token. Supports `?format=raw` to return raw markdown as `text/markdown`.

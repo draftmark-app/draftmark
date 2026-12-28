@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { evaluateDocAccess } from "@/lib/auth";
+import { isModerator } from "@/lib/moderation";
 import { buildMetaDescription } from "@/lib/seo";
 import Nav from "@/components/Nav";
 import DocView from "@/components/DocView";
@@ -122,6 +123,9 @@ export default async function DocPage({ params, searchParams }: Props) {
     );
   }
 
+  const canModerate =
+    !isOwner && doc.visibility === "public" && (await isModerator(session?.userId));
+
   // Build share URL for owner banner
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "";
   const shareUrl = isOwner && doc.visibility === "private" && doc.shareToken
@@ -165,6 +169,7 @@ export default async function DocPage({ params, searchParams }: Props) {
           createdAt: doc.createdAt.toISOString(),
         }}
         isOwner={isOwner}
+        canModerate={canModerate}
         editUrl={isOwner ? `/share/${slug}/edit` : undefined}
       />
     </>

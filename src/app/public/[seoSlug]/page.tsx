@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
 import { isListedAuthor } from "@/lib/listing";
+import { isModerator } from "@/lib/moderation";
 import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/session";
+import DeleteDocButton from "@/components/DeleteDocButton";
 import Nav from "@/components/Nav";
 import SiteFooter from "@/components/SiteFooter";
 import MarkdownPreview from "@/components/MarkdownPreview";
@@ -88,6 +91,7 @@ export default async function SEODocPage({ params }: Props) {
   const doc = await getDoc(seoSlug);
 
   if (!doc) notFound();
+  const canModerate = await isModerator((await getSession())?.userId);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -158,6 +162,14 @@ export default async function SEODocPage({ params }: Props) {
             <Link href="/" className="btn-ghost">
               What is Draftmark?
             </Link>
+            {canModerate && (
+              <DeleteDocButton
+                slug={doc.slug}
+                title={doc.title || "Untitled"}
+                className="btn-ghost btn-danger"
+                next="/explore"
+              />
+            )}
           </div>
         </div>
       </main>

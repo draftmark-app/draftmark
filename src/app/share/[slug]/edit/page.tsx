@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Nav from "@/components/Nav";
+import DeleteDocButton from "@/components/DeleteDocButton";
 import DocEditor, { type DraftFields } from "@/components/DocEditor";
 import LinkNeedsAccount from "@/components/LinkNeedsAccount";
 
@@ -23,7 +24,6 @@ export default function EditDocPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<React.ReactNode>("");
   const [loaded, setLoaded] = useState(false);
-  const [showDelete, setShowDelete] = useState(false);
 
   useEffect(() => {
     async function loadDoc() {
@@ -99,30 +99,6 @@ export default function EditDocPage() {
     }
   }
 
-  async function handleDelete() {
-    setSubmitting(true);
-    setError("");
-
-    try {
-      // Auth rides on the httpOnly magic-token cookie or account session.
-      const res = await fetch(`/api/v1/docs/${slug}`, {
-        method: "DELETE",
-      });
-
-      if (!res.ok) {
-        const data = await res.json();
-        setError(data.error || "Failed to delete");
-        return;
-      }
-
-      router.push("/");
-    } catch {
-      setError("Failed to delete document");
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
   if (!loaded) {
     return (
       <>
@@ -150,14 +126,7 @@ export default function EditDocPage() {
         error={error}
         actions={
           <>
-            <button
-              type="button"
-              className="btn-ghost btn-danger"
-              onClick={() => setShowDelete(true)}
-              disabled={submitting}
-            >
-              Delete
-            </button>
+            <DeleteDocButton slug={slug} className="btn-ghost btn-danger" next="/" />
             <button
               type="button"
               className="btn-primary"
@@ -202,37 +171,6 @@ export default function EditDocPage() {
           </label>
         </fieldset>
       </DocEditor>
-
-      {showDelete && (
-        <div className="modal" role="dialog" aria-modal="true" aria-labelledby="delete-title">
-          <div>
-            <h2 id="delete-title">Delete this doc?</h2>
-            <p>
-              Its versions, notes, reactions and reviews go with it. This
-              can&rsquo;t be undone.
-            </p>
-            <div className="modal-actions">
-              <button
-                type="button"
-                className="btn-ghost btn-danger"
-                onClick={handleDelete}
-                disabled={submitting}
-              >
-                {submitting ? "Deleting…" : "Delete doc"}
-              </button>
-              <button
-                type="button"
-                className="btn-ghost"
-                onClick={() => setShowDelete(false)}
-                disabled={submitting}
-                autoFocus
-              >
-                Keep it
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }
