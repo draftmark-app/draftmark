@@ -27,6 +27,7 @@ Draftmark is built for the agent loop: an agent or human creates a markdown doc,
 - Private docs: use api_key via Authorization: Bearer header
 - Write operations (edit/delete): use magic_token via X-Magic-Token header or ?token= param
 - Account API keys (acct_...): for creating and managing docs across sessions
+- Docs with links to other websites: need an account with a verified email (links inside code are fine)
 
 ## Agent Workflow
 

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { generateLoginToken, hashToken } from "@/lib/tokens";
+import { DISPOSABLE_EMAIL_ERROR, isDisposableEmail } from "@/lib/disposable-email";
 import { sendMagicLinkEmail } from "@/lib/email";
 import { findOrCreate } from "@/lib/find-or-create";
 import { enforceRateLimit, LIMITS } from "@/lib/ratelimit";
@@ -27,10 +28,14 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const user = await findOrCreate(
-    () => prisma.user.findUnique({ where: { email } }),
-    () => prisma.user.create({ data: { email } })
-  );
+  const findUser = () => prisma.user.findUnique({ where: { email } });
+  let user = await findUser();
+  if (!user) {
+    if (await isDisposableEmail(email)) {
+      return NextResponse.json({ error: DISPOSABLE_EMAIL_ERROR }, { status: 400 });
+    }
+    user = await findOrCreate(findUser, () => prisma.user.create({ data: { email } }));
+  }
 
   // Create login token (15 min expiry)
   const rawToken = generateLoginToken();

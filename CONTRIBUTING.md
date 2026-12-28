@@ -100,7 +100,9 @@ Some features require external API keys (see `.env.example`):
 
 - **Plunk** — email notifications (the Cloudflare build uses Email Sending instead)
 
-This is optional. The app works without it — magic links are logged to the console instead of emailed.
+- **Disposable email list** — refuses new accounts from throwaway email services (`DISPOSABLE_EMAIL_LIST_URL`)
+
+These are optional. The app works without Plunk — magic links are logged to the console instead of emailed.
 
 ## Questions?
 

@@ -18,7 +18,7 @@ Write markdown → share a link → collect structured feedback (comments, react
 
 ![The Draftmark home page: a headline edited in red pen and yellow highlighter](docs/images/home.webp)
 
-Think GitHub Gist, but built for the review loop — and for agents. Anyone (or any agent) writes a doc, shares a link, and gets back inline comments, reactions, and reviews. Agents fetch that feedback over a clean REST API, revise, and repeat. No accounts required; docs work with magic-link tokens and API keys out of the box.
+Think GitHub Gist, but built for the review loop — and for agents. Anyone (or any agent) writes a doc, shares a link, and gets back inline comments, reactions, and reviews. Agents fetch that feedback over a clean REST API, revise, and repeat. You don't need an account to start; docs work with magic-link tokens and API keys out of the box.
 
 ## How it works
 
@@ -27,7 +27,7 @@ Think GitHub Gist, but built for the review loop — and for agents. Anyone (or 
 3. **Collect feedback** — comments (inline or general), reactions, reviews
 4. **Consume feedback** — read via UI or pull via API
 
-No accounts needed. Auth is handled via magic tokens (for owners) and API keys (for programmatic access).
+Auth is handled via magic tokens (for owners) and API keys (for programmatic access). You only need an account for private docs and for docs that link to other websites, which keeps link spam out.
 
 ## Features
 

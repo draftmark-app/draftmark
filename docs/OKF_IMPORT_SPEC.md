@@ -103,7 +103,7 @@ v1 ships **A + B with directory + manifest**; tarball reading in the CLI is a sm
 
 Import **creates** docs and a collection, so it needs the same stance as `POST /docs`:
 
-- **Anonymous import:** allowed; each created Doc + the Collection get fresh `magic_token` + `api_key`, returned in the response (and written to `.draftmark.json` by the CLI). Consistent with token-only doc creation.
+- **Anonymous import:** allowed, unless a doc links to other websites (needs an account with a verified email, as in `POST /docs`); each created Doc + the Collection get fresh `magic_token` + `api_key`, returned in the response (and written to `.draftmark.json` by the CLI). Consistent with token-only doc creation.
 - **Account import:** with an `acct_…` key, created docs/collection are owned by the account (`Doc.userId`), like authenticated `POST /docs`.
 - **Visibility:** default **public** (the content arrived in a shareable bundle); `--visibility private` requires an account (private-doc creation already requires auth — see the `POST /docs` gate). One flag, applied to every doc in the bundle.
 

@@ -5,6 +5,7 @@ import {
   generateAccountApiKey,
   hashToken,
 } from "@/lib/tokens";
+import { DISPOSABLE_EMAIL_ERROR, isDisposableEmail } from "@/lib/disposable-email";
 import { sendMagicLinkEmail } from "@/lib/email";
 import { enforceRateLimit, LIMITS } from "@/lib/ratelimit";
 
@@ -36,6 +37,10 @@ export async function POST(request: NextRequest) {
       { error: "Account already exists. Use your existing API key or sign in to create a new one." },
       { status: 409 }
     );
+  }
+
+  if (await isDisposableEmail(email)) {
+    return NextResponse.json({ error: DISPOSABLE_EMAIL_ERROR }, { status: 400 });
   }
 
   // Create user (unverified)
@@ -73,7 +78,7 @@ export async function POST(request: NextRequest) {
       email,
       verified: false,
       message:
-        "Account created. A verification link was sent to your email. Verify within 24 hours to keep access to private documents.",
+        "Account created. A verification link was sent to your email. Open it to publish links to other websites, and within 24 hours to keep access to private documents.",
     },
     { status: 201 }
   );

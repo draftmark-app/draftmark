@@ -22,6 +22,8 @@ type Deployment = {
   previewDatabaseId?: string;
   /** KV namespace with the scripts and styles of every release. */
   staticFilesId?: string;
+  /** Refuses new accounts from the email domains listed here, one per line. */
+  disposableEmailListUrl?: string;
   /** Cloud region closest to the database, e.g. "aws:eu-central-1". */
   region?: string;
 };
@@ -105,7 +107,13 @@ export default defineConfig(({ isPreview, mode }) => {
         STATIC_FILES: live?.staticFilesId ? bindings.kv({ id: live.staticFilesId }) : null,
         JWT_SECRET: bindings.secret(),
         ...(target?.emailDomain && { EMAIL_DOMAIN: bindings.text(target.emailDomain) }),
-        ...(isTest && { RATE_LIMIT_DISABLED: bindings.text("1") }),
+        ...(target?.disposableEmailListUrl && {
+          DISPOSABLE_EMAIL_LIST_URL: bindings.text(target.disposableEmailListUrl),
+        }),
+        ...(isTest && {
+          RATE_LIMIT_DISABLED: bindings.text("1"),
+          DISPOSABLE_EMAIL_LIST_URL: bindings.text("data:,throwaway.test"),
+        }),
       },
       exports: {
         RateLimiter: exports.durableObject({ storage: "sqlite" }),

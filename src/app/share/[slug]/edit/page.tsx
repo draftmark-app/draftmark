@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Nav from "@/components/Nav";
-import DocEditor, { type DraftFields } from "@/components/DocEditor";
+import DocEditor, { LinkNeedsAccount, type DraftFields } from "@/components/DocEditor";
 
 export default function EditDocPage() {
   const params = useParams<{ slug: string }>();
@@ -20,7 +20,7 @@ export default function EditDocPage() {
   const [versionNote, setVersionNote] = useState("");
   const [closed, setClosed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<React.ReactNode>("");
   const [loaded, setLoaded] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
 
@@ -80,7 +80,13 @@ export default function EditDocPage() {
 
       if (!res.ok) {
         const data = await res.json();
-        setError(data.error || "Failed to save");
+        setError(
+          res.status === 401 && data.blocked_link ? (
+            <LinkNeedsAccount link={data.blocked_link} />
+          ) : (
+            data.error || "Failed to save"
+          )
+        );
         return;
       }
 

@@ -18,6 +18,15 @@ info:
 
     All tokens are shown **once** at creation time and stored as SHA-256 hashes.
 
+    ## Links to other websites
+
+    To keep spam out, creating, editing or importing a doc that links to other websites needs an
+    account with a verified email. Without an account the API answers `401`; with an unverified one, `403`.
+    The link it stopped at is in `blocked_link`.
+
+    Always allowed: links inside code, images, links to Draftmark, and local or placeholder addresses
+    (`localhost`, `example.com`). Links already in a doc can stay when you edit it.
+
     ## Review Lifecycle
 
     Documents accept feedback while `status` is `open` **and** the `review_deadline` (if set) has not passed.
@@ -69,9 +78,12 @@ paths:
     post:
       operationId: createDoc
       summary: Create a document
+      description: |
+        Public docs need no account, unless they link to other websites. Private docs need one.
       tags: [Documents]
       security:
         - {}
+        - BearerAccountKey: []
       requestBody:
         required: true
         content:
@@ -87,6 +99,10 @@ paths:
                 $ref: "#/components/schemas/CreateDocResponse"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
 
   /docs/{slug}:
     parameters:
@@ -150,7 +166,7 @@ paths:
     patch:
       operationId: updateDoc
       summary: Update a document
-      description: Requires magic token or account ownership. Updates content, status, review settings, or visibility.
+      description: Requires magic token or account ownership. Updates content, status, review settings, or visibility. Adding links to other websites needs an account with a verified email.
       tags: [Documents]
       security:
         - MagicTokenHeader: []
@@ -173,6 +189,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
 
@@ -509,7 +527,8 @@ paths:
         collection with one doc per concept document, ordered and labelled from
         the bundle's `index.md`. Intra-bundle concept links are rewritten to the
         new docs' share URLs. Max 100 files and 10 MB. `visibility: private` requires an
-        authenticated account (account API key or session).
+        authenticated account (account API key or session), and links to other websites
+        need one with a verified email.
       tags: [Collections]
       security:
         - {}
@@ -682,7 +701,8 @@ paths:
         - {}
       description: |
         Creates an unverified account with a 24-hour grace period for private doc access.
-        A verification email is sent automatically.
+        A verification email is sent automatically. Verify it before publishing docs that link to
+        other websites. Temporary email addresses are refused with `400`.
       tags: [Account]
       requestBody:
         required: true
@@ -963,6 +983,9 @@ components:
       properties:
         error:
           type: string
+        blocked_link:
+          type: string
+          description: Only when the doc was refused for linking to another website. The first such link, shortened if long.
 
     DeleteResponse:
       type: object

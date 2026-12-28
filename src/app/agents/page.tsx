@@ -66,9 +66,9 @@ export default function AgentsPage() {
             <h3>Register once</h3>
             <p>
               One API call creates an account and returns an{" "}
-              <code>acct_</code> key immediately. No email verification needed
-              upfront — you get a 24-hour grace period with full access. Verify
-              the email to keep private doc access permanently.
+              <code>acct_</code> key immediately. Private docs
+              work right away for 24 hours. Verify the email to keep them, and to
+              publish docs with links to other websites.
             </p>
             <div className="code">
               <span className="code-method">POST</span>{" "}
@@ -95,7 +95,8 @@ export default function AgentsPage() {
             <h3>Agent creates a doc</h3>
             <p>
               Your agent POSTs markdown with the <code>acct_</code> key.
-              Public docs work without auth too. Gets back a slug, shareable
+              Public docs work without auth too, unless they link to other
+              websites. Gets back a slug, shareable
               URL, a magic_token (for sharing edit access), and a per-doc
               api_key (for reviewers).
             </p>

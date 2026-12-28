@@ -2,6 +2,7 @@ import { after, NextRequest, NextResponse } from "next/server";
 import { hashToken, safeCompare } from "./tokens";
 import { prisma } from "./prisma";
 import { getSessionFromRequest } from "./session";
+import { findWebLinks } from "./web-links";
 
 type AuthResult =
   | { authorized: true; doc: Awaited<ReturnType<typeof prisma.doc.findUnique>> }
@@ -320,6 +321,34 @@ export async function findDocWithReadAccess(
 
   const { access } = await getDocAccessForRequest(request, doc);
   return { doc, authorized: access.readable };
+}
+
+/**
+ * Only accounts with a confirmed email can publish links to other websites:
+ * anonymous docs were used for link spam. Returns null if `content` is fine, or
+ * the response to send if not. Links already in `previous` are left alone, so
+ * older docs can still be edited.
+ */
+export function checkWebLinks(
+  request: NextRequest,
+  user: Pick<AuthenticatedUser, "email" | "emailVerifiedAt"> | null,
+  content: string,
+  previous = ""
+): NextResponse | null {
+  if (user?.emailVerifiedAt) return null;
+
+  const origin = process.env.NEXT_PUBLIC_BASE_URL || new URL(request.url).origin;
+  const links = findWebLinks(content, origin);
+  if (links.size === 0) return null;
+  const known = findWebLinks(previous, origin);
+  const added = [...links].find((link) => !known.has(link));
+  if (!added) return null;
+
+  const link = added.length > 80 ? `${added.slice(0, 80)}…` : added;
+  const error = user
+    ? `Confirm your email to publish links to other websites (found ${link}). Use the link we sent to ${user.email}, or get a new one at ${origin}/login.`
+    : `Links to other websites need an account, to keep spam out (found ${link}). Sign in or use an account API key (acct_...). Links inside code are fine.`;
+  return NextResponse.json({ error, blocked_link: link }, { status: user ? 403 : 401 });
 }
 
 /**

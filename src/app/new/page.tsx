@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Nav from "@/components/Nav";
-import DocEditor, { type DraftFields } from "@/components/DocEditor";
+import DocEditor, { LinkNeedsAccount, type DraftFields } from "@/components/DocEditor";
 
 export default function NewDocPage() {
   const router = useRouter();
@@ -15,7 +15,7 @@ export default function NewDocPage() {
     reviewDeadline: "",
   });
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<React.ReactNode>("");
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -51,7 +51,13 @@ export default function NewDocPage() {
 
       if (!res.ok) {
         const data = await res.json();
-        setError(data.error || "Something went wrong");
+        setError(
+          res.status === 401 && data.blocked_link ? (
+            <LinkNeedsAccount link={data.blocked_link} />
+          ) : (
+            data.error || "Something went wrong"
+          )
+        );
         return;
       }
 
