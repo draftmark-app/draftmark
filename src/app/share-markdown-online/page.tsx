@@ -115,7 +115,7 @@ export default function ShareMarkdownOnlinePage() {
         <div>
           <MarkedExcerpt
             title="Release checklist"
-            status="draftmark.app/share/9ah0lnMR"
+            status="draftmark.app/share/abc123"
             note={{ author: "Tom", body: "Do this before tagging, or the notes point at the wrong commit." }}
           >
             <p>Freeze the branch, run the full suite, tag the build.</p>
