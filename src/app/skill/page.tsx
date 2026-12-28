@@ -19,23 +19,21 @@ export default function SkillPage() {
   return (
     <>
       <Nav />
+      <main>
 
-      <section className="agents-hero">
-        <div className="agents-hero-left">
-          <div className="tag">claude code skill</div>
+      <section className="page-hero">
+        <div>
           <h1>
             Teach your agent
             <br />
-            to ship for <em>review</em>.
+            to ship for <mark>review</mark>.
             <br />
             Once.
           </h1>
           <p className="hero-desc">
-            The Draftmark skill wraps the <Link href="/cli">dm CLI</Link> so your
-            coding agent knows the whole loop — publish a plan, share the link,
-            read the feedback, iterate, close the review — without you spelling
-            out a single API call. Install it once; it activates on the right
-            prompts.
+            The skill wraps the <Link href="/cli">dm CLI</Link>, so your coding
+            agent can publish a plan, share the link, read the notes and revise
+            it without you spelling out an API call.
           </p>
           <div className="hero-actions">
             <a
@@ -44,15 +42,15 @@ export default function SkillPage() {
               rel="noopener noreferrer"
               className="btn-primary"
             >
-              get the skill on GitHub
+              Get the skill on GitHub
             </a>
             <Link href="/cli" className="btn-ghost">
-              built on the CLI &rarr;
+              Built on the CLI
             </Link>
           </div>
         </div>
-        <div className="agents-hero-right">
-          <div className="code-block">
+        <div>
+          <div className="code">
             <span className="code-comment"># install the skill</span>
             <br />
             <span className="code-method">$</span> git clone{" "}
@@ -67,7 +65,7 @@ export default function SkillPage() {
             <span className="code-key">&rsaquo;</span> share this migration plan
             for review
             <br />
-            <span className="code-string">
+            <span className="code-ok">
               &#10003; Published to draftmark.app/share/a1b2c3d4
             </span>
             <br />
@@ -81,7 +79,7 @@ export default function SkillPage() {
             <span className="code-key">&rsaquo;</span> any feedback on the plan
             yet?
             <br />
-            <span className="code-string">
+            <span className="code-ok">
               &#10003; 3 comments — incorporating now
             </span>
             <br />
@@ -93,11 +91,10 @@ export default function SkillPage() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section className="agents-section">
-        <div className="agents-section-label">{"// how it works"}</div>
-        <div className="agents-steps">
-          <div className="agents-step">
-            <div className="step-num">00</div>
+      <section className="section">
+        <h2 className="section-title">How it works</h2>
+        <div className="steps">
+          <div>
             <h3>Install once</h3>
             <p>
               Clone the repo and drop the <code>draftmark/</code> folder into{" "}
@@ -105,7 +102,7 @@ export default function SkillPage() {
               <code>.claude/skills/</code>). Restart your agent — the skill is
               discovered automatically. No per-project setup.
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-method">$</span> git clone{" "}
               <span className="code-url">
                 github.com/draftmark-app/skill.git
@@ -116,8 +113,7 @@ export default function SkillPage() {
             </div>
           </div>
 
-          <div className="agents-step">
-            <div className="step-num">01</div>
+          <div>
             <h3>The agent publishes</h3>
             <p>
               Ask your agent to &quot;share this plan for review.&quot; The skill
@@ -125,7 +121,7 @@ export default function SkillPage() {
               to a file, and runs <code>dm create --agent</code> — then hands you
               the share link.
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-key">&rsaquo;</span> share the plan for review
               <br />
               <span className="code-comment"># agent runs:</span>
@@ -135,15 +131,14 @@ export default function SkillPage() {
             </div>
           </div>
 
-          <div className="agents-step">
-            <div className="step-num">02</div>
+          <div>
             <h3>Humans review</h3>
             <p>
               Reviewers open the link and leave comments — general or anchored to
               specific lines — in the browser. Nothing to install on their end.
               The agent just waits; review is asynchronous.
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-comment">
                 # draftmark.app/share/a1b2c3d4
               </span>
@@ -154,8 +149,7 @@ export default function SkillPage() {
             </div>
           </div>
 
-          <div className="agents-step">
-            <div className="step-num">03</div>
+          <div>
             <h3>The agent reads back</h3>
             <p>
               Next session, ask &quot;any feedback yet?&quot; The skill resolves
@@ -163,7 +157,7 @@ export default function SkillPage() {
               incorporates them with <code>dm update</code>, and closes the
               review when it&apos;s done.
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-key">&rsaquo;</span> any feedback on the plan?
               <br />
               <span className="code-comment"># agent runs:</span>
@@ -178,11 +172,10 @@ export default function SkillPage() {
       </section>
 
       {/* WHAT THE SKILL KNOWS */}
-      <section className="agents-section">
-        <div className="agents-section-label">{"// what the skill knows"}</div>
-        <div className="features-grid">
-          <div className="feature">
-            <div className="feature-icon">[&rsaquo;]</div>
+      <section className="section">
+        <h2 className="section-title">What the skill knows</h2>
+        <div className="points">
+          <div>
             <h3>Trigger-aware</h3>
             <p>
               Activates on the prompts that matter — &quot;share this for
@@ -190,8 +183,7 @@ export default function SkillPage() {
               comments yet?&quot; — and stays out of the way otherwise.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[dm]</div>
+          <div>
             <h3>Built on the CLI</h3>
             <p>
               No new runtime — the skill drives the same{" "}
@@ -201,8 +193,7 @@ export default function SkillPage() {
               you can run by hand. Auth, JSON, and exit codes are already solved.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[json]</div>
+          <div>
             <h3>JSON-first</h3>
             <p>
               Reads results with <code>--json</code> and parses structured
@@ -210,8 +201,7 @@ export default function SkillPage() {
               scraping tables.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[0-4]</div>
+          <div>
             <h3>Gate-aware</h3>
             <p>
               Knows the exit codes: <code>2</code> auth, <code>3</code> not
@@ -219,8 +209,7 @@ export default function SkillPage() {
               reports gates instead of retrying blindly.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#8635;]</div>
+          <div>
             <h3>Cross-session</h3>
             <p>
               <code>.draftmark.json</code> is the memory between sessions. A
@@ -228,8 +217,7 @@ export default function SkillPage() {
               re-pasting a link.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#9889;]</div>
+          <div>
             <h3>Reviewer mode</h3>
             <p>
               When your agent reviews someone else&apos;s doc, it comments with{" "}
@@ -237,8 +225,7 @@ export default function SkillPage() {
               carries a visible <code>[agent]</code> badge.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[?]</div>
+          <div>
             <h3>Auth-first</h3>
             <p>
               Checks <code>dm whoami</code> before acting and asks for an account
@@ -246,8 +233,7 @@ export default function SkillPage() {
               tracked files.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[url]</div>
+          <div>
             <h3>Self-host aware</h3>
             <p>
               Honors <code>--base-url</code>, so the same skill works against a
@@ -258,12 +244,12 @@ export default function SkillPage() {
       </section>
 
       {/* PREREQUISITES */}
-      <section className="agents-section">
-        <div className="agents-section-label">{"// prerequisites"}</div>
-        <div className="agents-example">
-          <div className="agents-example-step">
-            <div className="agents-example-label">the CLI</div>
-            <div className="agents-code">
+      <section className="section">
+        <h2 className="section-title">Prerequisites</h2>
+        <div className="example">
+          <div>
+            <h3>The CLI</h3>
+            <div className="code">
               <span className="code-method">$</span> npm install -g draftmark
               <br />
               <span className="code-comment">
@@ -274,12 +260,10 @@ export default function SkillPage() {
               </Link>
             </div>
           </div>
-          <div className="agents-example-divider">
-            <span>and an account key for private docs</span>
-          </div>
-          <div className="agents-example-step">
-            <div className="agents-example-label">auth</div>
-            <div className="agents-code">
+          <p className="aside">And an account key for private docs</p>
+          <div>
+            <h3>Auth</h3>
+            <div className="code">
               <span className="code-method">$</span> dm login --api-key acct_xxxx
               <br />
               <span className="code-comment">
@@ -291,26 +275,27 @@ export default function SkillPage() {
       </section>
 
       {/* CTA */}
-      <section className="agents-cta">
+      <section className="closing">
         <h2>
           One skill.
           <br />
-          <em>The whole review loop.</em>
+          <mark>The whole review loop.</mark>
         </h2>
-        <div className="hero-actions" style={{ justifyContent: "center" }}>
+        <div className="hero-actions">
           <a
             href={SKILL_REPO}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-primary"
           >
-            get the skill on GitHub
+            Get the skill on GitHub
           </a>
           <Link href="/cli" className="btn-ghost">
-            explore the CLI &rarr;
+            Explore the CLI
           </Link>
         </div>
       </section>
+      </main>
 
       <SiteFooter />
     </>

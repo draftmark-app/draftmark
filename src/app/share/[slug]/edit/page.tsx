@@ -3,21 +3,22 @@
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Nav from "@/components/Nav";
-import MarkdownPreview from "@/components/MarkdownPreview";
+import DocEditor, { type DraftFields } from "@/components/DocEditor";
 
 export default function EditDocPage() {
   const params = useParams<{ slug: string }>();
   const router = useRouter();
   const slug = params.slug;
 
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
-  const [visibility, setVisibility] = useState<"public" | "private">("public");
+  const [draft, setDraft] = useState<DraftFields>({
+    title: "",
+    content: "",
+    visibility: "public",
+    expectedReviews: "",
+    reviewDeadline: "",
+  });
   const [versionNote, setVersionNote] = useState("");
-  const [docStatus, setDocStatus] = useState("open");
-  const [expectedReviews, setExpectedReviews] = useState("");
-  const [reviewDeadline, setReviewDeadline] = useState("");
-  const [activeTab, setActiveTab] = useState<"source" | "preview">("source");
+  const [closed, setClosed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [loaded, setLoaded] = useState(false);
@@ -34,12 +35,14 @@ export default function EditDocPage() {
       }
       const data = await res.json();
 
-      setTitle(data.title || "");
-      setContent(data.content);
-      setVisibility(data.visibility);
-      setDocStatus(data.status || "open");
-      setExpectedReviews(data.expected_reviews?.toString() || "");
-      setReviewDeadline(data.review_deadline ? data.review_deadline.slice(0, 16) : "");
+      setDraft({
+        title: data.title || "",
+        content: data.content,
+        visibility: data.visibility,
+        expectedReviews: data.expected_reviews?.toString() || "",
+        reviewDeadline: data.review_deadline ? data.review_deadline.slice(0, 16) : "",
+      });
+      setClosed(data.status === "review_closed");
       setLoaded(true);
     }
 
@@ -47,8 +50,8 @@ export default function EditDocPage() {
   }, [slug]);
 
   async function handleSave() {
-    if (!content.trim()) {
-      setError("Content is required");
+    if (!draft.content.trim()) {
+      setError("Write something first.");
       return;
     }
 
@@ -61,13 +64,17 @@ export default function EditDocPage() {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          content,
-          title: title || undefined,
-          visibility,
+          content: draft.content,
+          title: draft.title || undefined,
+          visibility: draft.visibility,
           version_note: versionNote || undefined,
-          status: docStatus,
-          expected_reviews: expectedReviews ? parseInt(expectedReviews) : null,
-          review_deadline: reviewDeadline ? new Date(reviewDeadline).toISOString() : null,
+          status: closed ? "review_closed" : "open",
+          expected_reviews: draft.expectedReviews
+            ? parseInt(draft.expectedReviews)
+            : null,
+          review_deadline: draft.reviewDeadline
+            ? new Date(draft.reviewDeadline).toISOString()
+            : null,
         }),
       });
 
@@ -109,13 +116,19 @@ export default function EditDocPage() {
     }
   }
 
-  if (!loaded && !error) {
+  if (!loaded) {
     return (
       <>
         <Nav />
-        <div className="create-page">
-          <p style={{ color: "var(--muted)" }}>Loading...</p>
-        </div>
+        <main className="editor-page">
+          {error ? (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          ) : (
+            <p className="muted">Loading…</p>
+          )}
+        </main>
       </>
     );
   }
@@ -123,151 +136,96 @@ export default function EditDocPage() {
   return (
     <>
       <Nav />
-      <div className="create-page">
-        <div className="create-header">
-          <h1>Edit document</h1>
-          <div className="create-controls">
-            <div className="visibility-toggle">
-              <button
-                className={`vis-btn ${visibility === "public" ? "active" : ""}`}
-                onClick={() => setVisibility("public")}
-              >
-                public
-              </button>
-              <button
-                className={`vis-btn ${visibility === "private" ? "active" : ""}`}
-                onClick={() => setVisibility("private")}
-              >
-                private
-              </button>
-            </div>
+      <DocEditor
+        heading="Edit draft"
+        draft={draft}
+        onChange={(changes) => setDraft((prev) => ({ ...prev, ...changes }))}
+        error={error}
+        actions={
+          <>
             <button
-              className="btn-ghost"
+              type="button"
+              className="btn-ghost btn-danger"
               onClick={() => setShowDelete(true)}
               disabled={submitting}
-              style={{ color: "var(--method-delete-color)" }}
             >
-              delete
+              Delete
             </button>
             <button
+              type="button"
               className="btn-primary"
               onClick={handleSave}
-              disabled={submitting || !loaded}
+              disabled={submitting}
             >
-              {submitting ? "saving..." : "save"}
+              {submitting ? "Saving…" : "Save version"}
             </button>
-          </div>
-        </div>
-
-        {error && <div className="create-error">{error}</div>}
-
-        <input
-          type="text"
-          className="create-title-input"
-          placeholder="Title (optional)"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-
-        <input
-          type="text"
-          className="create-title-input"
-          placeholder="Version note (optional — e.g. 'fixed typos')"
-          value={versionNote}
-          onChange={(e) => setVersionNote(e.target.value)}
-        />
-
-        <div className="review-settings">
-          <div className="review-status-toggle">
-            <span className="review-setting-label">Review status:</span>
-            <button
-              className={`vis-btn ${docStatus === "open" ? "active" : ""}`}
-              onClick={() => setDocStatus("open")}
-            >
-              open
-            </button>
-            <button
-              className={`vis-btn ${docStatus === "review_closed" ? "active" : ""}`}
-              onClick={() => setDocStatus("review_closed")}
-            >
-              closed
-            </button>
-          </div>
+          </>
+        }
+      >
+        <label className="field">
+          What changed
           <input
-            type="number"
-            className="review-setting-input"
-            placeholder="Expected reviews (optional)"
-            value={expectedReviews}
-            onChange={(e) => setExpectedReviews(e.target.value)}
-            min="1"
+            type="text"
+            className="input"
+            placeholder="Lowered the page size"
+            value={versionNote}
+            onChange={(e) => setVersionNote(e.target.value)}
           />
-          <input
-            type="datetime-local"
-            className="review-setting-input"
-            placeholder="Review deadline (optional)"
-            value={reviewDeadline}
-            onChange={(e) => setReviewDeadline(e.target.value)}
-          />
-        </div>
+          <small>Kept with this version. Optional.</small>
+        </label>
+        <fieldset>
+          <legend>Review</legend>
+          <label className="choice">
+            <input
+              type="radio"
+              name="review"
+              checked={!closed}
+              onChange={() => setClosed(false)}
+            />
+            Open for notes
+          </label>
+          <label className="choice">
+            <input
+              type="radio"
+              name="review"
+              checked={closed}
+              onChange={() => setClosed(true)}
+            />
+            Closed
+          </label>
+        </fieldset>
+      </DocEditor>
 
-        <div className="tab-bar">
-          <button
-            className={`tab ${activeTab === "source" ? "active" : ""}`}
-            onClick={() => setActiveTab("source")}
-          >
-            source
-          </button>
-          <button
-            className={`tab ${activeTab === "preview" ? "active" : ""}`}
-            onClick={() => setActiveTab("preview")}
-          >
-            preview
-          </button>
-        </div>
-
-        {activeTab === "source" ? (
-          <textarea
-            className="create-editor"
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            spellCheck={false}
-          />
-        ) : (
-          <div className="create-preview">
-            {content ? (
-              <MarkdownPreview content={content} />
-            ) : (
-              <p className="preview-empty">Nothing to preview yet.</p>
-            )}
-          </div>
-        )}
-
-        {showDelete && (
-          <div className="delete-confirm">
-            <div className="delete-confirm-box">
-              <h3>Delete this document?</h3>
-              <p>This action cannot be undone. All comments, reactions, and reviews will be permanently deleted.</p>
-              <div className="delete-confirm-actions">
-                <button
-                  className="btn-ghost"
-                  onClick={() => setShowDelete(false)}
-                  disabled={submitting}
-                >
-                  cancel
-                </button>
-                <button
-                  className="btn-primary"
-                  onClick={handleDelete}
-                  disabled={submitting}
-                  style={{ background: "var(--method-delete-color)" }}
-                >
-                  {submitting ? "deleting..." : "delete permanently"}
-                </button>
-              </div>
+      {showDelete && (
+        <div className="modal" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+          <div>
+            <h2 id="delete-title">Delete this doc?</h2>
+            <p>
+              Its versions, notes, reactions and reviews go with it. This
+              can&rsquo;t be undone.
+            </p>
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="btn-ghost btn-danger"
+                onClick={handleDelete}
+                disabled={submitting}
+              >
+                {submitting ? "Deleting…" : "Delete doc"}
+              </button>
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => setShowDelete(false)}
+                disabled={submitting}
+                autoFocus
+              >
+                Keep it
+              </button>
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </>
   );
 }

@@ -29,14 +29,14 @@ export async function sendMagicLinkEmail(
     `
         <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">
           <h2 style="margin-bottom: 24px;">Sign in to Draftmark</h2>
-          <p style="color: #666; margin-bottom: 24px;">
+          <p style="color: #333; margin-bottom: 24px;">
             Click the button below to sign in. This link expires in 15 minutes.
           </p>
           <a href="${loginUrl}"
-             style="display: inline-block; background: #c8b89a; color: #0d0d0d; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 500;">
+             style="display: inline-block; background: #111; color: #fff; padding: 12px 22px; border-radius: 3px; text-decoration: none; font-weight: 700;">
             Sign in to Draftmark
           </a>
-          <p style="color: #999; font-size: 13px; margin-top: 32px;">
+          <p style="color: #6b6b6b; font-size: 13px; margin-top: 32px;">
             If you didn't request this link, you can safely ignore this email.
           </p>
         </div>
@@ -57,14 +57,14 @@ export async function sendCommentNotificationEmail(
     `
         <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">
           <h2 style="margin-bottom: 24px;">New feedback on Draftmark</h2>
-          <p style="color: #666; margin-bottom: 24px;">
+          <p style="color: #333; margin-bottom: 24px;">
             Someone left new feedback on <strong>${escapeHtml(title)}</strong>.
           </p>
           <a href="${escapeHtml(opts.docUrl)}"
-             style="display: inline-block; background: #c8b89a; color: #0d0d0d; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 500;">
+             style="display: inline-block; background: #111; color: #fff; padding: 12px 22px; border-radius: 3px; text-decoration: none; font-weight: 700;">
             View the document
           </a>
-          <p style="color: #999; font-size: 13px; margin-top: 32px;">
+          <p style="color: #6b6b6b; font-size: 13px; margin-top: 32px;">
             You're receiving this because you own this document on Draftmark.
           </p>
         </div>
@@ -85,15 +85,15 @@ export async function sendReplyConfirmationEmail(
     `
         <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">
           <h2 style="margin-bottom: 24px;">Confirm reply notifications</h2>
-          <p style="color: #666; margin-bottom: 24px;">
+          <p style="color: #333; margin-bottom: 24px;">
             You asked to be emailed when someone replies to your comment on
             <strong>${escapeHtml(title)}</strong>. Confirm to start receiving them.
           </p>
           <a href="${escapeHtml(opts.confirmUrl)}"
-             style="display: inline-block; background: #c8b89a; color: #0d0d0d; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 500;">
+             style="display: inline-block; background: #111; color: #fff; padding: 12px 22px; border-radius: 3px; text-decoration: none; font-weight: 700;">
             Confirm notifications
           </a>
-          <p style="color: #999; font-size: 13px; margin-top: 32px;">
+          <p style="color: #6b6b6b; font-size: 13px; margin-top: 32px;">
             If you didn't request this, you can safely ignore this email — no notifications will be sent.
           </p>
         </div>
@@ -114,15 +114,15 @@ export async function sendReplyNotificationEmail(
     `
         <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">
           <h2 style="margin-bottom: 24px;">New reply on Draftmark</h2>
-          <p style="color: #666; margin-bottom: 24px;">
+          <p style="color: #333; margin-bottom: 24px;">
             Someone replied to your comment on <strong>${escapeHtml(title)}</strong>.
           </p>
           <a href="${escapeHtml(opts.docUrl)}"
-             style="display: inline-block; background: #c8b89a; color: #0d0d0d; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 500;">
+             style="display: inline-block; background: #111; color: #fff; padding: 12px 22px; border-radius: 3px; text-decoration: none; font-weight: 700;">
             View the reply
           </a>
-          <p style="color: #999; font-size: 13px; margin-top: 32px;">
-            <a href="${escapeHtml(opts.unsubUrl)}" style="color: #999;">Unsubscribe from replies to this comment</a>
+          <p style="color: #6b6b6b; font-size: 13px; margin-top: 32px;">
+            <a href="${escapeHtml(opts.unsubUrl)}" style="color: #6b6b6b;">Unsubscribe from replies to this comment</a>
           </p>
         </div>
       `,

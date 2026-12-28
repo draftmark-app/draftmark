@@ -60,7 +60,6 @@ export default async function DocPage({ params, searchParams }: Props) {
   const doc = await prisma.doc.findUnique({
     where: { slug },
     include: {
-      _count: { select: { comments: true, reviews: true } },
       versions: {
         orderBy: { versionNumber: "desc" as const },
         take: 1,
@@ -114,13 +113,11 @@ export default async function DocPage({ params, searchParams }: Props) {
     return (
       <>
         <Nav />
-        <div className="doc-view">
-          <div className="token-prompt">
-            <h1>This document is private</h1>
-            <p>Paste your access token to view this document.</p>
-            <TokenPromptForm slug={slug} />
-          </div>
-        </div>
+        <main className="panel-page">
+          <h1>This document is private</h1>
+          <p>Paste the access token you were given to open it.</p>
+          <TokenPromptForm slug={slug} />
+        </main>
       </>
     );
   }
@@ -164,11 +161,8 @@ export default async function DocPage({ params, searchParams }: Props) {
           expectedReviews: doc.expectedReviews,
           reviewDeadline: doc.reviewDeadline?.toISOString() ?? null,
           viewsCount: doc.viewsCount,
-          commentsCount: doc._count.comments,
-          reviewsCount: doc._count.reviews,
           currentVersion,
           createdAt: doc.createdAt.toISOString(),
-          updatedAt: doc.updatedAt.toISOString(),
         }}
         isOwner={isOwner}
         editUrl={isOwner ? `/share/${slug}/edit` : undefined}
@@ -179,16 +173,19 @@ export default async function DocPage({ params, searchParams }: Props) {
 
 function TokenPromptForm({ slug }: { slug: string }) {
   return (
-    <form className="token-form" action={`/share/${slug}`} method="get">
-      <input
-        type="text"
-        name="token"
-        placeholder="tok_... or share_..."
-        className="token-input"
-        autoFocus
-      />
+    <form className="stack" action={`/share/${slug}`} method="get">
+      <label className="field">
+        Access token
+        <input
+          type="text"
+          name="token"
+          placeholder="tok_… or share_…"
+          className="input"
+          autoFocus
+        />
+      </label>
       <button type="submit" className="btn-primary">
-        view document
+        Open document
       </button>
     </form>
   );

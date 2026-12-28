@@ -61,100 +61,86 @@ export default function CreatedPage() {
     return (
       <>
         <Nav />
-        <div className="success-page">
-          <h1>Document not found</h1>
-          <p className="success-desc">
-            The credentials for this document are no longer available.
+        <main className="panel-page">
+          <h1>These keys are gone</h1>
+          <p>
+            They are only kept in the browser that created the doc, and this one
+            doesn&rsquo;t have them.
           </p>
           <Link href="/new" className="btn-primary">
-            create a new document
+            Start a new draft
           </Link>
-        </div>
+        </main>
       </>
     );
   }
 
-  const shareableLink = creds.share_url || creds.url;
+  const secrets = [
+    {
+      id: "url",
+      name: "Link to share",
+      use: creds.share_url
+        ? "Anyone with this link can read the doc."
+        : "Anyone can read the doc here.",
+      value: creds.share_url || creds.url,
+    },
+    {
+      id: "magic_token",
+      name: "Edit token",
+      use: "Lets you, or an agent, edit and delete the doc. Keep it private.",
+      value: creds.magic_token,
+    },
+    {
+      id: "api_key",
+      name: "API key",
+      use: "Reads and posts notes, reviews and reactions over the API.",
+      value: creds.api_key,
+    },
+  ];
 
   return (
     <>
       <Nav />
-      <div className="success-page">
-        <div className="success-icon">&#10003;</div>
-        <h1>Document created</h1>
-        <p className="success-desc">
-          Save these credentials — they won&apos;t be shown again.
+      <main className="page">
+        <h1>Your draft is up</h1>
+        <p className="page-lead">
+          Save the token and key now. They can&rsquo;t be shown again.
         </p>
 
-        <div className="cred-cards">
-          <div className="cred-card">
-            <div className="cred-label">Shareable Link</div>
-            {creds.share_url && (
-              <div className="cred-hint">
-                Anyone with this link can view the document
+        <div className="secrets">
+          {secrets.map(({ id, name, use, value }) => (
+            <div key={id} className="secret">
+              <h3>{name}</h3>
+              <p>{use}</p>
+              <div>
+                <code>{value}</code>
+                <button
+                  type="button"
+                  className="btn-ghost btn-small"
+                  onClick={() => copyToClipboard(value, id)}
+                >
+                  {copied === id ? "Copied" : "Copy"}
+                </button>
               </div>
-            )}
-            <div className="cred-value">
-              <code>{shareableLink}</code>
-              <button
-                className="copy-btn"
-                onClick={() => copyToClipboard(shareableLink, "url")}
-              >
-                {copied === "url" ? "copied!" : "copy"}
-              </button>
             </div>
-          </div>
-
-          <div className="cred-card">
-            <div className="cred-label">Magic Token</div>
-            <div className="cred-hint">
-              For editing and deleting this document
-            </div>
-            <div className="cred-value">
-              <code>{creds.magic_token}</code>
-              <button
-                className="copy-btn"
-                onClick={() =>
-                  copyToClipboard(creds.magic_token, "magic_token")
-                }
-              >
-                {copied === "magic_token" ? "copied!" : "copy"}
-              </button>
-            </div>
-          </div>
-
-          <div className="cred-card">
-            <div className="cred-label">API Key</div>
-            <div className="cred-hint">
-              For programmatic access (comments, reviews, reactions)
-            </div>
-            <div className="cred-value">
-              <code>{creds.api_key}</code>
-              <button
-                className="copy-btn"
-                onClick={() => copyToClipboard(creds.api_key, "api_key")}
-              >
-                {copied === "api_key" ? "copied!" : "copy"}
-              </button>
-            </div>
-          </div>
+          ))}
         </div>
 
-        <div className="success-actions">
+        <div className="hero-actions">
           <Link href={`/share/${slug}`} className="btn-primary">
-            view document &rarr;
+            Open the doc
           </Link>
           <Link
             href={`/share/${slug}/edit?token=${encodeURIComponent(creds.magic_token)}`}
             className="btn-ghost"
           >
-            edit document
+            Edit
           </Link>
           <Link href="/new" className="btn-ghost">
-            create another
+            Start another
           </Link>
         </div>
-      </div>
+      </main>
     </>
   );
 }

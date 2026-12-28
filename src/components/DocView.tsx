@@ -1,23 +1,22 @@
 "use client";
 
-import { useState, useCallback, useRef } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import MarkdownPreview from "./MarkdownPreview";
 import LineNumberedMarkdown from "./LineNumberedMarkdown";
+import MarginNotes from "./MarginNotes";
+import NoteThread, { type NoteContext } from "./NoteThread";
 import CommentSection from "./CommentSection";
 import ReactionsBar from "./ReactionsBar";
-import ReviewsSection from "./ReviewsSection";
+import ReviewControl from "./ReviewControl";
 import SelectionCommentPopover from "./SelectionCommentPopover";
-import CommentHighlighter from "./CommentHighlighter";
 import TableOfContents from "./TableOfContents";
-import ReadingProgressBar from "./ReadingProgressBar";
 import { ToastProvider } from "./Toast";
+import { count, timeAgo } from "@/lib/format";
+import { useComments } from "@/lib/useComments";
+import { useMediaQuery } from "@/lib/useMediaQuery";
+import { useNoteAnchors } from "@/lib/useNoteAnchors";
 import { useReviewerName } from "@/lib/useReviewerName";
-
-function estimateReadingTime(content: string): number {
-  const words = content.trim().split(/\s+/).length;
-  return Math.max(1, Math.ceil(words / 230));
-}
 
 type DocData = {
   slug: string;
@@ -28,25 +27,8 @@ type DocData = {
   expectedReviews: number | null;
   reviewDeadline: string | null;
   viewsCount: number;
-  commentsCount: number;
-  reviewsCount: number;
   currentVersion: number;
   createdAt: string;
-  updatedAt: string;
-};
-
-type InlineComment = {
-  id: string;
-  body: string;
-  author: string;
-  author_type: string;
-  anchor_type: string | null;
-  anchor_ref: number | null;
-  anchor_text: string | null;
-  doc_version: number | null;
-  status: string;
-  parent_id: string | null;
-  created_at: string;
 };
 
 type DocViewProps = {
@@ -57,271 +39,232 @@ type DocViewProps = {
   rawUrl?: string | null;
 };
 
-export default function DocView({ doc, isOwner, editUrl, authToken, rawUrl }: DocViewProps) {
-  const [activeTab, setActiveTab] = useState<"preview" | "source">("preview");
-  const [inlineComments, setInlineComments] = useState<InlineComment[]>([]);
-  const [refreshKey, setRefreshKey] = useState(0);
-  const previewRef = useRef<HTMLDivElement>(null);
-  const { name: reviewerName, setName: setReviewerName, persistName: persistReviewerName } = useReviewerName();
+type View = "read" | "source";
 
-  const timeAgo = getTimeAgo(new Date(doc.createdAt));
-  const readingTime = estimateReadingTime(doc.content);
-  const reviewExpired = doc.reviewDeadline ? new Date() > new Date(doc.reviewDeadline) : false;
-  const acceptingFeedback = doc.status !== "review_closed" && !reviewExpired;
-  const reviewComplete = doc.expectedReviews != null && doc.reviewsCount >= doc.expectedReviews;
-
-  const selectionComments = inlineComments.filter((c) => c.anchor_type === "selection");
-
-  // Strip first H1 from content if it matches the displayed title (avoids duplication)
-  const displayContent = (() => {
-    if (!doc.title) return doc.content;
-    const match = doc.content.match(/^#\s+(.+)\n?/);
-    if (match && match[1].trim() === doc.title.trim()) {
-      return doc.content.slice(match[0].length);
-    }
-    return doc.content;
-  })();
-
-  const handleInlineCommentsLoaded = useCallback((comments: InlineComment[]) => {
-    setInlineComments(comments);
-  }, []);
-
-  const handleCommentPosted = useCallback(() => {
-    setRefreshKey((k) => k + 1);
-  }, []);
-
-  // Jump from the unified comments panel to where an inline comment lives.
-  // Line comments live on the source tab; selection comments on the preview tab.
-  // After switching tabs the target isn't in the DOM yet (and selection
-  // highlights mount on their own timer), so poll until it appears.
-  const handleJumpToComment = useCallback((c: InlineComment) => {
-    if (c.anchor_type === "line" && c.anchor_ref != null) {
-      const target = c.anchor_ref;
-      setActiveTab("source");
-      whenElementReady(
-        () => document.getElementById(`line-${target}`),
-        (el) => {
-          el.scrollIntoView({ behavior: "smooth", block: "center" });
-          el.classList.add("line-jump-flash");
-          setTimeout(() => el.classList.remove("line-jump-flash"), 1600);
-        }
-      );
-    } else if (c.anchor_type === "selection") {
-      // Highlights are keyed by the FIRST comment sharing this anchor_text
-      // (CommentHighlighter groups by anchor_text), which may differ from c.id
-      // when several selection comments annotate the same passage. Resolve the
-      // same group id here or the jump would silently find nothing.
-      const groupId =
-        selectionComments.find((sc) => sc.anchor_text === c.anchor_text)?.id ?? c.id;
-      setActiveTab("preview");
-      whenElementReady(
-        () =>
-          previewRef.current?.querySelector(
-            `[data-comment-group="${CSS.escape(groupId)}"]`
-          ) as HTMLElement | null,
-        (el) => el.scrollIntoView({ behavior: "smooth", block: "center" })
-      );
-    }
-  }, [selectionComments]);
-
+export default function DocView(props: DocViewProps) {
   return (
     <ToastProvider>
-    <div className="doc-view">
-      <ReadingProgressBar />
-      <div className="doc-view-header">
-        <div className="doc-view-title-row">
-          <h1 className="doc-view-title">{doc.title || "Untitled"}</h1>
-          <span className={`badge badge-${doc.visibility}`}>
-            {doc.visibility}
-          </span>
-          <span className="badge badge-version">v{doc.currentVersion}</span>
-          {!acceptingFeedback && (
-            <span className="badge badge-closed">
-              {doc.status === "review_closed" ? "review closed" : "review expired"}
-            </span>
-          )}
-          {acceptingFeedback && reviewComplete && (
-            <span className="badge badge-complete">review complete</span>
-          )}
-          {isOwner && editUrl && (
-            <Link href={editUrl} className="btn-ghost btn-small doc-edit-btn">
-              edit
-            </Link>
-          )}
-        </div>
-        <div className="doc-view-meta">
-          <span>{timeAgo}</span>
-        </div>
-      </div>
-
-      <div className="stats-bar">
-        <span>{doc.viewsCount} views</span>
-        <span>{doc.commentsCount} comments</span>
-        <span>
-          {doc.reviewsCount}{doc.expectedReviews != null ? `/${doc.expectedReviews}` : ""} reviews
-        </span>
-        <span>{readingTime} min read</span>
-        {doc.reviewDeadline && (
-          <span>deadline: {new Date(doc.reviewDeadline).toLocaleDateString()}</span>
-        )}
-      </div>
-
-      <div className="tab-bar">
-        <button
-          className={`tab ${activeTab === "preview" ? "active" : ""}`}
-          onClick={() => setActiveTab("preview")}
-        >
-          preview
-        </button>
-        <button
-          className={`tab ${activeTab === "source" ? "active" : ""}`}
-          onClick={() => setActiveTab("source")}
-        >
-          source
-        </button>
-        {rawUrl && (
-          <a
-            className="tab tab-raw"
-            href={rawUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Raw markdown — share this URL with agents"
-          >
-            raw .md ↗
-          </a>
-        )}
-      </div>
-
-      {activeTab === "preview" ? (
-        <div className="doc-view-body" ref={previewRef} style={{ position: "relative" }}>
-          <TableOfContents containerRef={previewRef} />
-          <MarkdownPreview content={displayContent} />
-          {selectionComments.length > 0 && (
-            <CommentHighlighter
-              containerRef={previewRef}
-              comments={selectionComments}
-              currentVersion={doc.currentVersion}
-              slug={doc.slug}
-              reviewerName={reviewerName}
-              setReviewerName={setReviewerName}
-              persistReviewerName={persistReviewerName}
-              onCommentPosted={handleCommentPosted}
-              authToken={authToken}
-            />
-          )}
-          {acceptingFeedback && (
-            <SelectionCommentPopover
-              containerRef={previewRef}
-              slug={doc.slug}
-              reviewerName={reviewerName}
-              setReviewerName={setReviewerName}
-              persistReviewerName={persistReviewerName}
-              onCommentPosted={handleCommentPosted}
-              authToken={authToken}
-            />
-          )}
-        </div>
-      ) : (
-        <>
-          <LineNumberedMarkdown
-            content={doc.content}
-            slug={doc.slug}
-            currentVersion={doc.currentVersion}
-            inlineComments={inlineComments}
-            reviewerName={reviewerName}
-            setReviewerName={setReviewerName}
-            persistReviewerName={persistReviewerName}
-            authToken={authToken}
-            onCommentPosted={handleCommentPosted}
-          />
-          {selectionComments.length > 0 && (
-            <div className="selection-comments-list">
-              <h4 className="selection-comments-heading">selection comments</h4>
-              {selectionComments.map((c) => (
-                <div key={c.id} className="selection-comment-item">
-                  <div className="selection-comment-quote-display">
-                    &ldquo;{c.anchor_text}&rdquo;
-                  </div>
-                  <div className="selection-comment-content">
-                    <div className="doc-view-comment-header">
-                      <span className="comment-author">{c.author}</span>
-                      {c.status !== "open" && (
-                        <span className="comment-tag">{c.status}</span>
-                      )}
-                      {c.doc_version != null && c.doc_version < doc.currentVersion && (
-                        <span className="comment-version-badge comment-version-stale">
-                          v{c.doc_version}
-                        </span>
-                      )}
-                      <span className="doc-view-comment-time">
-                        {getTimeAgo(new Date(c.created_at))}
-                      </span>
-                    </div>
-                    <p>{c.body}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </>
-      )}
-
-      <ReactionsBar slug={doc.slug} authToken={authToken} />
-
-      <CommentSection
-        key={refreshKey}
-        slug={doc.slug}
-        currentVersion={doc.currentVersion}
-        reviewerName={reviewerName}
-        setReviewerName={setReviewerName}
-        persistReviewerName={persistReviewerName}
-        onInlineCommentsLoaded={handleInlineCommentsLoaded}
-        onJumpToComment={handleJumpToComment}
-        authToken={authToken}
-        isOwner={isOwner}
-      />
-
-      <ReviewsSection
-        slug={doc.slug}
-        reviewerName={reviewerName}
-        setReviewerName={setReviewerName}
-        persistReviewerName={persistReviewerName}
-        authToken={authToken}
-      />
-    </div>
+      <Doc {...props} />
     </ToastProvider>
   );
 }
 
-// Poll (via rAF) for an element that appears after a tab switch or async
-// highlight mount, then run onReady once. Gives up after timeoutMs so a
-// missing target (e.g. an unhighlightable selection) just no-ops quietly.
-function whenElementReady(
-  getEl: () => HTMLElement | null,
-  onReady: (el: HTMLElement) => void,
-  timeoutMs = 800
-) {
-  const start = performance.now();
-  const tick = () => {
-    const el = getEl();
-    if (el) {
-      onReady(el);
-      return;
-    }
-    if (performance.now() - start > timeoutMs) return;
-    requestAnimationFrame(tick);
+function Doc({ doc, isOwner, editUrl, authToken, rawUrl }: DocViewProps) {
+  const [view, setView] = useState<View>("read");
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  // Matches the breakpoint in globals.css where the margin column appears.
+  const hasMargin = useMediaQuery("(min-width: 1100px)");
+
+  const expired =
+    doc.reviewDeadline != null && new Date() > new Date(doc.reviewDeadline);
+  const closed = doc.status === "review_closed";
+  const canComment = !closed && !expired;
+
+  const reviewer = useReviewerName();
+  const comments = useComments(doc.slug, authToken);
+  const { threads, openCount } = comments;
+  const { positions, scrollTo } = useNoteAnchors({
+    bodyRef,
+    threads,
+    view,
+    activeId,
+    onActivate: setActiveId,
+  });
+
+  const context: NoteContext = {
+    comments,
+    reviewer,
+    currentVersion: doc.currentVersion,
+    isOwner,
+    canComment,
   };
-  requestAnimationFrame(tick);
+
+  const beside = useMemo(
+    () =>
+      hasMargin
+        ? threads
+            .filter((t) => t.root.id in positions)
+            .map((thread) => ({ thread, y: positions[thread.root.id] }))
+            .sort((a, b) => a.y - b.y)
+        : [],
+    [hasMargin, threads, positions]
+  );
+  const below = hasMargin
+    ? threads.filter((t) => !(t.root.id in positions))
+    : threads;
+  // Without a margin, the source view shows line notes under their line.
+  const underLines =
+    !hasMargin && view === "source"
+      ? threads.filter((t) => t.root.anchor_type === "line")
+      : [];
+  // Without a margin, tapping marked text opens its note at the bottom.
+  const opened =
+    !hasMargin && view === "read"
+      ? threads.find((t) => t.root.id === activeId)
+      : undefined;
+
+  // The title is shown above the document, so don't repeat it.
+  const { content, lineOffset } = useMemo(() => {
+    const heading = doc.content.match(/^#\s+(.+)\n?/);
+    return heading && doc.title && heading[1].trim() === doc.title.trim()
+      ? { content: doc.content.slice(heading[0].length), lineOffset: 1 }
+      : { content: doc.content, lineOffset: 0 };
+  }, [doc.content, doc.title]);
+
+  const jumpTo = useCallback(
+    (id: string) => {
+      scrollTo(id);
+      setActiveId(id);
+    },
+    [scrollTo]
+  );
+
+  return (
+    <>
+      <div className="docbar">
+        <b className="docbar-title">{doc.title || "Untitled"}</b>
+        <span className="docbar-fact">Version {doc.currentVersion}</span>
+        <span className="docbar-fact">
+          {openCount === 0 ? "No open notes" : count(openCount, "open note")}
+        </span>
+        <div className="docbar-end">
+          <div className="switch" role="group" aria-label="View">
+            <button
+              type="button"
+              aria-pressed={view === "read"}
+              onClick={() => setView("read")}
+            >
+              Read
+            </button>
+            <button
+              type="button"
+              aria-pressed={view === "source"}
+              onClick={() => setView("source")}
+            >
+              Source
+            </button>
+          </div>
+          {rawUrl && (
+            <a
+              className="docbar-link"
+              href={rawUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Raw markdown, for agents and scripts"
+            >
+              Raw
+            </a>
+          )}
+          {isOwner && editUrl && (
+            <Link href={editUrl} className="docbar-link">
+              Edit
+            </Link>
+          )}
+          {canComment ? null : (
+            <span className="review-closed">
+              {closed ? "Review closed" : "Review deadline passed"}
+            </span>
+          )}
+          <ReviewControl
+            slug={doc.slug}
+            reviewer={reviewer}
+            expectedReviews={doc.expectedReviews}
+            canReview={canComment}
+            authToken={authToken}
+          />
+        </div>
+      </div>
+
+      <main className="sheet">
+        <TableOfContents key={view} containerRef={bodyRef} />
+
+        <div className="sheet-doc" ref={bodyRef}>
+          <header className="doc-header">
+            <h1 data-line={1}>{doc.title || "Untitled"}</h1>
+            <p className="doc-facts">
+              <span>Shared {timeAgo(doc.createdAt)}</span>
+              <span>{readingMinutes(doc.content)} min read</span>
+              <span>{count(doc.viewsCount, "view")}</span>
+              {doc.visibility === "private" && <span>Private</span>}
+              {doc.reviewDeadline && !expired && (
+                <span>
+                  Review by {new Date(doc.reviewDeadline).toLocaleDateString()}
+                </span>
+              )}
+            </p>
+          </header>
+
+          {view === "read" ? (
+            <>
+              <MarkdownPreview content={content} lineOffset={lineOffset} />
+              {canComment && (
+                <SelectionCommentPopover containerRef={bodyRef} context={context} />
+              )}
+            </>
+          ) : (
+            <LineNumberedMarkdown
+              content={doc.content}
+              context={context}
+              threads={underLines}
+            />
+          )}
+        </div>
+
+        {hasMargin && (
+          <aside className="sheet-margin" aria-label="Notes">
+            {beside.length > 0 ? (
+              <MarginNotes
+                notes={beside}
+                activeId={activeId}
+                onActivate={setActiveId}
+                context={context}
+              />
+            ) : (
+              canComment && (
+                <p className="margin-hint">
+                  {view === "read"
+                    ? "Select any text to leave a note here."
+                    : "Click a line to leave a note here."}
+                </p>
+              )
+            )}
+          </aside>
+        )}
+
+        <div className="sheet-after">
+          <ReactionsBar
+            slug={doc.slug}
+            canReact={canComment}
+            authToken={authToken}
+          />
+          <CommentSection
+            slug={doc.slug}
+            threads={below}
+            context={context}
+            located={positions}
+            onJump={jumpTo}
+          />
+        </div>
+      </main>
+
+      {opened && (
+        <div className="note-sheet" role="dialog" aria-label="Note">
+          <NoteThread
+            key={opened.root.id}
+            thread={opened}
+            context={context}
+            showAnchor
+          />
+          <button type="button" className="text-btn" onClick={() => setActiveId(null)}>
+            Close
+          </button>
+        </div>
+      )}
+    </>
+  );
 }
 
-function getTimeAgo(date: Date): string {
-  const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
-  if (seconds < 60) return "just now";
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 30) return `${days}d ago`;
-  return date.toLocaleDateString();
+function readingMinutes(content: string): number {
+  return Math.max(1, Math.ceil(content.trim().split(/\s+/).length / 230));
 }

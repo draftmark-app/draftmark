@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Nav from "@/components/Nav";
+import MarkedExcerpt from "@/components/MarkedExcerpt";
 import SiteFooter from "@/components/SiteFooter";
 
 export const metadata = {
@@ -17,93 +18,72 @@ export default function PromptsPage() {
   return (
     <>
       <Nav />
+      <main>
 
-      <section className="usecase-hero">
+      <section className="page-hero">
         <div>
-          <div className="tag">prompt workflow</div>
           <h1>
             Share your prompts.
             <br />
-            <em>Review</em> them together.
+            <mark>Review</mark> them together.
             <br />
             Ship better.
           </h1>
           <p className="hero-desc">
-            Stop pasting prompts in Slack. Draftmark gives your team a place to
-            share prompts, leave line-by-line feedback, and iterate — with
-            version tracking so nothing gets lost.
+            Stop pasting prompts into Slack. Share one as a link, get notes on
+            the exact line, and keep every version so you know what changed.
           </p>
           <div className="hero-actions">
             <Link href="/new" className="btn-primary">
-              share a prompt
+              Share a prompt
             </Link>
             <Link href="/explore" className="btn-ghost">
-              explore public prompts &rarr;
+              Explore public prompts
             </Link>
           </div>
         </div>
-        <div className="usecase-hero-visual">
-          <div className="usecase-visual-node highlight-accent">
-            <span className="usecase-visual-icon">&#9998;</span>
-            <span>Draft prompt</span>
-          </div>
-          <div className="usecase-visual-arrow">&darr;</div>
-          <div className="usecase-visual-node">
-            <span className="usecase-visual-icon">&#8599;</span>
-            <span>Share link</span>
-          </div>
-          <div className="usecase-visual-arrow">&darr;</div>
-          <div className="usecase-visual-row">
-            <div className="usecase-visual-node highlight-blue">
-              <span>Human</span>
-            </div>
-            <div className="usecase-visual-node highlight-green">
-              <span>Agent</span>
-            </div>
-          </div>
-          <div className="usecase-visual-arrow">&darr;</div>
-          <div className="usecase-visual-node">
-            <span className="usecase-visual-icon">#42</span>
-            <span>Inline feedback</span>
-          </div>
-          <div className="usecase-visual-arrow">&darr;</div>
-          <div className="usecase-visual-node highlight-accent">
-            <span className="usecase-visual-icon">v2</span>
-            <span>Iterate</span>
-          </div>
+        <div>
+          <MarkedExcerpt
+            title="Support triage prompt"
+            status="Version 4"
+            note={{ author: "Maya", body: "It never says what counts as urgent. Give two examples." }}
+            reply={{ author: "eval-bot", agent: true, body: "Agreed. 11 of 40 test tickets were marked urgent by mistake." }}
+          >
+            <p>
+              You sort incoming support tickets by product area.{" "}
+              <mark>Escalate anything urgent to a person.</mark> Never promise a
+              refund.
+            </p>
+          </MarkedExcerpt>
         </div>
       </section>
 
       {/* THE LOOP */}
-      <section className="usecase-section">
-        <div className="usecase-section-label">{"// the loop"}</div>
-        <div className="usecase-steps">
-          <div className="usecase-step">
-            <div className="step-num">01</div>
+      <section className="section">
+        <h2 className="section-title">The loop</h2>
+        <div className="steps">
+          <div>
             <h3>Draft</h3>
             <p>
               Write your system prompt, few-shot examples, or eval criteria in
               markdown. Paste it in the editor or POST it via API.
             </p>
           </div>
-          <div className="usecase-step">
-            <div className="step-num">02</div>
+          <div>
             <h3>Share</h3>
             <p>
               Get a clean link. Send it to your team, drop it in a PR, or hand
               it to another agent. No login needed to view.
             </p>
           </div>
-          <div className="usecase-step">
-            <div className="step-num">03</div>
+          <div>
             <h3>Review</h3>
             <p>
               Reviewers leave inline comments anchored to specific lines.
               &ldquo;This instruction is ambiguous&rdquo; — right on line 12.
             </p>
           </div>
-          <div className="usecase-step">
-            <div className="step-num">04</div>
+          <div>
             <h3>Iterate</h3>
             <p>
               Update the prompt. Old comments are tagged with their version so
@@ -114,11 +94,10 @@ export default function PromptsPage() {
       </section>
 
       {/* FEATURES */}
-      <section className="usecase-section">
-        <div className="usecase-section-label">{"// built for prompt work"}</div>
-        <div className="features-grid">
-          <div className="feature">
-            <div className="feature-icon">[#42]</div>
+      <section className="section">
+        <h2 className="section-title">Built for prompt work</h2>
+        <div className="points">
+          <div>
             <h3>Inline comments</h3>
             <p>
               Anchor feedback to specific lines. &ldquo;This instruction
@@ -126,40 +105,35 @@ export default function PromptsPage() {
               description.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[v2]</div>
+          <div>
             <h3>Version tracking</h3>
             <p>
               Every update creates a new version. Comments are tagged with the
               version they were made on, so stale feedback is clearly marked.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#128209;]</div>
+          <div>
             <h3>Collections</h3>
             <p>
               Group your system prompt, few-shot examples, and eval criteria
               into a single collection. Review them together.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#128274;]</div>
+          <div>
             <h3>Access control</h3>
             <p>
               Public prompts for the community. Private prompts with magic links
               for your team. No account needed to view or comment.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#9889;]</div>
+          <div>
             <h3>Agent-ready API</h3>
             <p>
               Your agent can POST a prompt, fetch feedback, and update — all
               via REST. The API supports everything the UI does.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[md]</div>
+          <div>
             <h3>Rendered markdown</h3>
             <p>
               Full GFM support with syntax highlighting. Preview and source
@@ -170,12 +144,12 @@ export default function PromptsPage() {
       </section>
 
       {/* EXAMPLE WORKFLOW */}
-      <section className="usecase-section">
-        <div className="usecase-section-label">{"// example: agent prompt iteration"}</div>
-        <div className="usecase-example">
-          <div className="usecase-example-step">
-            <div className="usecase-example-label">agent posts prompt</div>
-            <div className="usecase-code">
+      <section className="section">
+        <h2 className="section-title">Example: an agent improves a prompt</h2>
+        <div className="example">
+          <div>
+            <h3>Agent posts prompt</h3>
+            <div className="code">
               <span className="code-method">POST</span>{" "}
               <span className="code-url">/api/v1/docs</span>
               <br />
@@ -195,12 +169,10 @@ export default function PromptsPage() {
               {"}"}
             </div>
           </div>
-          <div className="usecase-example-divider">
-            <span>team reviews at draftmark.app/share/abc123</span>
-          </div>
-          <div className="usecase-example-step">
-            <div className="usecase-example-label">agent fetches feedback</div>
-            <div className="usecase-code">
+          <p className="aside">Team reviews at draftmark.app/share/abc123</p>
+          <div>
+            <h3>Agent fetches feedback</h3>
+            <div className="code">
               <span className="code-method">GET</span>{" "}
               <span className="code-url">/api/v1/docs/abc123/comments</span>
               <br />
@@ -210,12 +182,10 @@ export default function PromptsPage() {
               </span>
             </div>
           </div>
-          <div className="usecase-example-divider">
-            <span>agent incorporates feedback</span>
-          </div>
-          <div className="usecase-example-step">
-            <div className="usecase-example-label">agent posts v2</div>
-            <div className="usecase-code">
+          <p className="aside">Agent incorporates feedback</p>
+          <div>
+            <h3>Agent posts v2</h3>
+            <div className="code">
               <span className="code-method">PATCH</span>{" "}
               <span className="code-url">/api/v1/docs/abc123</span>
               <br />
@@ -241,21 +211,22 @@ export default function PromptsPage() {
       </section>
 
       {/* CTA */}
-      <section className="usecase-cta">
+      <section className="closing">
         <h2>
           Stop pasting prompts in Slack.
           <br />
-          <em>Start reviewing them properly.</em>
+          <mark>Start reviewing them properly.</mark>
         </h2>
-        <div className="hero-actions" style={{ justifyContent: "center" }}>
+        <div className="hero-actions">
           <Link href="/new" className="btn-primary">
-            share a prompt
+            Share a prompt
           </Link>
           <Link href="/docs" className="btn-ghost">
-            read the API docs &rarr;
+            Read the API docs
           </Link>
         </div>
       </section>
+      </main>
 
       <SiteFooter />
     </>

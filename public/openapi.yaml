@@ -785,8 +785,11 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [api_key, name]
+                required: [id, api_key, name]
                 properties:
+                  id:
+                    type: string
+                    description: Use it to revoke the key
                   api_key:
                     type: string
                     description: "Full API key (acct_ prefix). Shown once."

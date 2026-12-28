@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { count, snippet } from "@/lib/format";
 
 type CollectionData = {
   slug: string;
@@ -31,58 +32,46 @@ export default function CollectionView({
   docs: CollectionDocData[];
 }) {
   return (
-    <div className="collection-view">
-      <div className="collection-header">
-        <h1 className="collection-title">{collection.title}</h1>
-        <div className="collection-meta">
-          <span>{docs.length} document{docs.length !== 1 ? "s" : ""}</span>
+    <main className="page">
+      <div className="page-head">
+        <div>
+          <h1>{collection.title}</h1>
+          <p className="page-lead">
+            {count(docs.length, "document")}
+          </p>
         </div>
       </div>
 
       {docs.length === 0 ? (
-        <div className="collection-empty">
-          <p>No documents in this collection yet.</p>
-          <p className="collection-empty-hint">
-            Add documents via the API using the magic token.
-          </p>
-        </div>
+        <p className="muted">
+          Nothing in here yet. Add docs through the API with the
+          collection&rsquo;s magic token.
+        </p>
       ) : (
-        <div className="collection-docs">
-          {docs.map((doc, i) => (
-            <Link
-              key={doc.slug}
-              href={`/share/${doc.slug}`}
-              className="collection-doc-card"
-            >
-              <div className="collection-doc-card-header">
-                <span className="collection-doc-number">{i + 1}</span>
-                <div className="collection-doc-info">
-                  <h2 className="collection-doc-title">
-                    {doc.label || doc.title || "Untitled"}
-                  </h2>
-                  {doc.label && doc.title && (
-                    <span className="collection-doc-original-title">
-                      {doc.title}
-                    </span>
-                  )}
-                </div>
-                <span className={`badge badge-${doc.visibility}`}>
-                  {doc.visibility}
-                </span>
+        <div className="doc-list">
+          {docs.map((doc, i) => {
+            const preview = snippet(doc.contentPreview, 120);
+            return (
+              <div key={doc.slug} className="doc-row">
+                <span className="doc-row-number">{i + 1}</span>
+                <Link href={`/share/${doc.slug}`}>
+                  <h2>{doc.label || doc.title || "Untitled"}</h2>
+                  {preview && <p>{preview}</p>}
+                  <span className="tag-line">
+                    {doc.label && doc.title && <span>{doc.title}</span>}
+                    {doc.visibility === "private" && (
+                      <span className="state-private">Private</span>
+                    )}
+                    <span>{count(doc.commentsCount, "note")}</span>
+                    <span>{count(doc.reviewsCount, "review")}</span>
+                    {doc.viewsCount !== null && <span>{count(doc.viewsCount, "view")}</span>}
+                  </span>
+                </Link>
               </div>
-              <p className="collection-doc-preview">
-                {doc.contentPreview.replace(/^#+ .+\n*/m, "").slice(0, 120)}
-                {doc.contentPreview.length > 120 ? "..." : ""}
-              </p>
-              <div className="collection-doc-stats">
-                {doc.viewsCount !== null && <span>{doc.viewsCount} views</span>}
-                <span>{doc.commentsCount} comments</span>
-                <span>{doc.reviewsCount} reviews</span>
-              </div>
-            </Link>
-          ))}
+            );
+          })}
         </div>
       )}
-    </div>
+    </main>
   );
 }

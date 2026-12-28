@@ -7,10 +7,8 @@ export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
   return renderOgImage({
-    eyebrow: "// agent workflow",
     title: ["Your agent writes.", "Humans review."],
     subtitle:
       "Your agent writes markdown, shares a link, and fetches structured feedback via API.",
-    pills: ["POST /docs", "GET /comments", "agent badge", "batch"],
   });
 }

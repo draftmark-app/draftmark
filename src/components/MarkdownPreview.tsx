@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, type ReactNode } from "react";
+import { memo, useId, useState, useCallback, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
@@ -18,8 +18,8 @@ function CopyButton({ code }: { code: string }) {
   }, [code]);
 
   return (
-    <button className="code-copy-btn" onClick={handleCopy} title="Copy code">
-      {copied ? "copied" : "copy"}
+    <button type="button" className="code-copy-btn" onClick={handleCopy}>
+      {copied ? "Copied" : "Copy"}
     </button>
   );
 }
@@ -41,6 +41,56 @@ function textContent(node: ReactNode): string {
   }
   return "";
 }
+
+type HastNode = {
+  type: string;
+  tagName?: string;
+  position?: { start: { line: number } };
+  properties?: Record<string, unknown>;
+  children?: HastNode[];
+};
+
+const IS_BLOCK: Record<string, true> = {
+  p: true, li: true, pre: true, blockquote: true, tr: true, hr: true,
+  h1: true, h2: true, h3: true, h4: true, h5: true, h6: true,
+};
+
+/** Records which markdown line each block came from (`data-line`), so a note on
+ *  a line can be shown beside the rendered text. */
+function rehypeSourceLines({ offset }: { offset: number }) {
+  return function visit(node: HastNode) {
+    if (node.tagName && IS_BLOCK[node.tagName] && node.position) {
+      node.properties = {
+        ...node.properties,
+        "data-line": node.position.start.line + offset,
+      };
+    }
+    node.children?.forEach(visit);
+  };
+}
+
+function Markdown({
+  content,
+  components: activeComponents,
+  lineOffset,
+}: {
+  content: string;
+  components: Components;
+  lineOffset: number;
+}) {
+  return (
+    <ReactMarkdown
+      remarkPlugins={[remarkGfm]}
+      rehypePlugins={[rehypeHighlight, [rehypeSourceLines, { offset: lineOffset }]]}
+      components={activeComponents}
+    >
+      {content}
+    </ReactMarkdown>
+  );
+}
+
+const sourceLine = (props: object) =>
+  (props as Record<string, number | undefined>)["data-line"];
 
 const components: Components = {
   a({ href, children, title }) {
@@ -65,21 +115,21 @@ const components: Components = {
       </a>
     );
   },
-  h2({ children }) {
+  h2({ children, ...props }) {
     const text = textContent(children);
     const id = slugify(text);
     return (
-      <h2 id={id}>
+      <h2 id={id} data-line={sourceLine(props)}>
         <a href={`#${id}`} className="heading-anchor">#</a>
         {children}
       </h2>
     );
   },
-  h3({ children }) {
+  h3({ children, ...props }) {
     const text = textContent(children);
     const id = slugify(text);
     return (
-      <h3 id={id}>
+      <h3 id={id} data-line={sourceLine(props)}>
         <a href={`#${id}`} className="heading-anchor">#</a>
         {children}
       </h3>
@@ -100,17 +150,11 @@ const components: Components = {
       </code>
     );
   },
-  pre({ children }) {
-    let codeText = "";
-    if (children && typeof children === "object" && "props" in children) {
-      const props = (children as { props: { children?: ReactNode } }).props;
-      codeText = String(props.children || "").replace(/\n$/, "");
-    }
-
+  pre({ children, ...props }) {
     return (
       <div className="code-block-wrapper">
-        <CopyButton code={codeText} />
-        <pre>{children}</pre>
+        <CopyButton code={textContent(children).replace(/\n$/, "")} />
+        <pre data-line={sourceLine(props)}>{children}</pre>
       </div>
     );
   },
@@ -121,11 +165,11 @@ const components: Components = {
 // the AST node (not a text regex) so `#` inside code blocks is left untouched.
 const componentsWithDemotedH1: Components = {
   ...components,
-  h1({ children }) {
+  h1({ children, ...props }) {
     const text = textContent(children);
     const id = slugify(text);
     return (
-      <h2 id={id}>
+      <h2 id={id} data-line={sourceLine(props)}>
         <a href={`#${id}`} className="heading-anchor">#</a>
         {children}
       </h2>
@@ -134,9 +178,12 @@ const componentsWithDemotedH1: Components = {
 };
 
 type Section = {
-  heading: string; // raw markdown heading line
-  headingText: string; // plain text for summary
+  headingText: string; // may contain inline markdown
   headingId: string;
+  /** Line of the heading within the content that was split, starting at 1. */
+  line: number;
+  /** How many lines come before `content`. */
+  contentOffset: number;
   content: string;
 };
 
@@ -144,7 +191,13 @@ function splitIntoSections(content: string): { preamble: string; sections: Secti
   const lines = content.split("\n");
   let preamble = "";
   const sections: Section[] = [];
-  let current: { headingLine: string; text: string; id: string; lines: string[] } | null = null;
+  let current: (Omit<Section, "content"> & { lines: string[] }) | null = null;
+
+  function finishSection() {
+    if (!current) return;
+    const { lines: sectionLines, ...section } = current;
+    sections.push({ ...section, content: sectionLines.join("\n") });
+  }
   let inCodeBlock = false;
 
   for (let i = 0; i < lines.length; i++) {
@@ -172,26 +225,18 @@ function splitIntoSections(content: string): { preamble: string; sections: Secti
       !line.startsWith("*");
 
     if (atxMatch || isSetext) {
-      // Save previous section
-      if (current) {
-        sections.push({
-          heading: current.headingLine,
-          headingText: current.text,
-          headingId: current.id,
-          content: current.lines.join("\n"),
-        });
-      }
-
+      finishSection();
       const headingText = atxMatch ? atxMatch[1].trim() : line.trim();
-      const headingId = slugify(headingText);
-      const headingLine = atxMatch ? line : line;
-
-      current = { headingLine, text: headingText, id: headingId, lines: [] };
-
+      const headingLine = i + 1;
       // For setext, skip the underline
-      if (isSetext) {
-        i++;
-      }
+      if (isSetext) i++;
+      current = {
+        headingText,
+        headingId: slugify(headingText),
+        line: headingLine,
+        contentOffset: i + 1,
+        lines: [],
+      };
     } else {
       if (current) {
         current.lines.push(line);
@@ -201,102 +246,95 @@ function splitIntoSections(content: string): { preamble: string; sections: Secti
     }
   }
 
-  if (current) {
-    sections.push({
-      heading: current.headingLine,
-      headingText: current.text,
-      headingId: current.id,
-      content: current.lines.join("\n"),
-    });
-  }
+  finishSection();
 
   return { preamble, sections };
 }
 
+/** Renders a heading's inline markdown without wrapping it in a paragraph. */
+const inlineComponents: Components = {
+  p: ({ children }) => <>{children}</>,
+};
+
 function CollapsibleSection({
   section,
   components: activeComponents,
+  lineOffset,
 }: {
   section: Section;
   components: Components;
+  lineOffset: number;
 }) {
   const [isOpen, setIsOpen] = useState(true);
+  const contentId = useId();
 
   return (
-    <div className="collapsible-section" data-open={isOpen}>
-      <button
-        className="collapsible-summary"
-        id={section.headingId}
-        onClick={() => setIsOpen(!isOpen)}
-      >
-        <a
-          href={`#${section.headingId}`}
-          className="heading-anchor"
-          onClick={(e) => e.stopPropagation()}
+    <div className="collapsible-section">
+      <h2 id={section.headingId} data-line={section.line + lineOffset}>
+        <a href={`#${section.headingId}`} className="heading-anchor">#</a>
+        <ReactMarkdown
+          allowedElements={["p", "code", "em", "strong", "del"]}
+          unwrapDisallowed
+          remarkPlugins={[remarkGfm]}
+          components={inlineComponents}
         >
-          #
-        </a>
-        <span>{section.headingText}</span>
-        <span className="collapsible-chevron" />
-      </button>
-      {isOpen && (
-        <div className="collapsible-content">
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            rehypePlugins={[rehypeHighlight]}
-            components={activeComponents}
-          >
-            {section.content}
-          </ReactMarkdown>
-        </div>
-      )}
+          {section.headingText}
+        </ReactMarkdown>
+        <button
+          type="button"
+          className="collapse-btn"
+          aria-expanded={isOpen}
+          aria-controls={contentId}
+          aria-label={`${isOpen ? "Collapse" : "Expand"} section: ${section.headingText}`}
+          onClick={() => setIsOpen(!isOpen)}
+        />
+      </h2>
+      {/* Hidden rather than removed: notes stay tied to the text inside. */}
+      <div id={contentId} hidden={!isOpen}>
+        <Markdown
+          content={section.content}
+          components={activeComponents}
+          lineOffset={section.contentOffset + lineOffset}
+        />
+      </div>
     </div>
   );
 }
 
-export default function MarkdownPreview({
+function MarkdownPreview({
   content,
   demoteH1 = false,
+  lineOffset = 0,
 }: {
   content: string;
   demoteH1?: boolean;
+  /** Lines of the original markdown that come before `content`. */
+  lineOffset?: number;
 }) {
   const activeComponents = demoteH1 ? componentsWithDemotedH1 : components;
   const { preamble, sections } = splitIntoSections(content);
-  const hasCollapsible = sections.length >= 1;
-
-  if (!hasCollapsible) {
-    return (
-      <div className="markdown-body">
-        <ReactMarkdown
-          remarkPlugins={[remarkGfm]}
-          rehypePlugins={[rehypeHighlight]}
-          components={activeComponents}
-        >
-          {content}
-        </ReactMarkdown>
-      </div>
-    );
-  }
 
   return (
     <div className="markdown-body">
       {preamble.trim() && (
-        <ReactMarkdown
-          remarkPlugins={[remarkGfm]}
-          rehypePlugins={[rehypeHighlight]}
+        <Markdown
+          content={preamble}
           components={activeComponents}
-        >
-          {preamble}
-        </ReactMarkdown>
+          lineOffset={lineOffset}
+        />
       )}
       {sections.map((section) => (
         <CollapsibleSection
-          key={section.headingId}
+          key={section.line}
           section={section}
           components={activeComponents}
+          lineOffset={lineOffset}
         />
       ))}
     </div>
   );
 }
+
+// Rendering a long document is the costly part of the page, and the notes
+// around it change often.
+export default memo(MarkdownPreview);

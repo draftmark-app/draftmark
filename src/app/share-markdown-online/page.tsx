@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Nav from "@/components/Nav";
+import MarkedExcerpt from "@/components/MarkedExcerpt";
 import SiteFooter from "@/components/SiteFooter";
 
 /*
@@ -87,63 +88,56 @@ export default function ShareMarkdownOnlinePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd) }}
       />
       <Nav />
+      <main>
 
-      <section className="usecase-hero">
+      <section className="page-hero">
         <div>
-          <div className="tag">markdown sharing</div>
           <h1>
             Share markdown
             <br />
-            <em>online</em>
+            <mark>online</mark>
             <br />
             in seconds
           </h1>
           <p className="hero-desc">
-            Paste or write markdown, get a clean shareable link, and collect
-            inline comments and reviews — from humans or AI agents. No account,
-            no install, no setup.
+            Paste or write markdown and get a link that looks good on any
+            screen. Readers can mark exact lines. No account, no install.
           </p>
           <div className="hero-actions">
             <Link href="/new" className="btn-primary">
-              share markdown now
+              Share markdown now
             </Link>
             <Link href="/explore" className="btn-ghost">
-              see examples &rarr;
+              See examples
             </Link>
           </div>
         </div>
-        <div className="usecase-hero-visual">
-          <div className="usecase-visual-node highlight-accent">
-            <span className="usecase-visual-icon">&#9998;</span>
-            <span>Paste markdown</span>
-          </div>
-          <div className="usecase-visual-arrow">&darr;</div>
-          <div className="usecase-visual-node">
-            <span className="usecase-visual-icon">&#8599;</span>
-            <span>Get a link</span>
-          </div>
-          <div className="usecase-visual-arrow">&darr;</div>
-          <div className="usecase-visual-node highlight-blue">
-            <span className="usecase-visual-icon">&#128172;</span>
-            <span>Collect comments</span>
-          </div>
+        <div>
+          <MarkedExcerpt
+            title="Release checklist"
+            status="draftmark.app/share/9ah0lnMR"
+            note={{ author: "Tom", body: "Do this before tagging, or the notes point at the wrong commit." }}
+          >
+            <p>Freeze the branch, run the full suite, tag the build.</p>
+            <p>
+              <mark>Write the release notes.</mark> Then tell support.
+            </p>
+          </MarkedExcerpt>
         </div>
       </section>
 
       {/* HOW */}
-      <section className="usecase-section">
-        <div className="usecase-section-label">{"// how it works"}</div>
-        <div className="usecase-steps">
-          <div className="usecase-step">
-            <div className="step-num">01</div>
+      <section className="section">
+        <h2 className="section-title">How it works</h2>
+        <div className="steps">
+          <div>
             <h3>Write or paste</h3>
             <p>
               Drop in your markdown — a plan, README, RFC, changelog, or notes.
               Code fences, tables, task lists, and Mermaid diagrams all render.
             </p>
           </div>
-          <div className="usecase-step">
-            <div className="step-num">02</div>
+          <div>
             <h3>Get a link</h3>
             <p>
               Publish to get a short URL like{" "}
@@ -152,8 +146,7 @@ export default function ShareMarkdownOnlinePage() {
               <code>/share/abc123.md</code>.
             </p>
           </div>
-          <div className="usecase-step">
-            <div className="step-num">03</div>
+          <div>
             <h3>Collect feedback</h3>
             <p>
               Share the link. Reviewers leave inline comments on specific lines,
@@ -165,35 +158,31 @@ export default function ShareMarkdownOnlinePage() {
       </section>
 
       {/* WHY */}
-      <section className="usecase-section">
-        <div className="usecase-section-label">{"// why draftmark"}</div>
-        <div className="features-grid">
-          <div className="feature">
-            <div className="feature-icon">[&#9889;]</div>
+      <section className="section">
+        <h2 className="section-title">Why draftmark</h2>
+        <div className="points">
+          <div>
             <h3>Beautiful rendering</h3>
             <p>
               GitHub-flavored markdown with syntax highlighting, tables, task
               lists, and Mermaid diagrams — rendered clean in light or dark.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[#42]</div>
+          <div>
             <h3>Inline comments</h3>
             <p>
               Feedback anchored to the exact line, not a thread at the bottom.
               The fastest way to get precise review on a document.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#128100;]</div>
+          <div>
             <h3>No account required</h3>
             <p>
               Create and share without signing up. Readers don&apos;t need an
               account to view or comment on public docs.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[api]</div>
+          <div>
             <h3>API &amp; CLI</h3>
             <p>
               Share from the terminal with <code>dm create -</code> or the REST
@@ -201,8 +190,7 @@ export default function ShareMarkdownOnlinePage() {
               programmatically.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[md]</div>
+          <div>
             <h3>Raw markdown access</h3>
             <p>
               Every doc is available as raw <code>text/markdown</code> at{" "}
@@ -210,8 +198,7 @@ export default function ShareMarkdownOnlinePage() {
               piping into other tools.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#10003;]</div>
+          <div>
             <h3>Review tracking</h3>
             <p>
               Set an expected number of reviewers and a deadline. Draftmark
@@ -223,11 +210,11 @@ export default function ShareMarkdownOnlinePage() {
       </section>
 
       {/* FAQ */}
-      <section className="usecase-section">
-        <div className="usecase-section-label">{"// faq"}</div>
-        <div className="features-grid">
+      <section className="section">
+        <h2 className="section-title">Questions</h2>
+        <div className="points">
           {faq.map((item) => (
-            <div className="feature" key={item.q}>
+            <div key={item.q}>
               <h3>{item.q}</h3>
               <p>{item.a}</p>
             </div>
@@ -235,31 +222,23 @@ export default function ShareMarkdownOnlinePage() {
         </div>
       </section>
 
-      <div className="related-links">
-        Compare Draftmark:{" "}
-        <Link href="/vs/github-gist">vs GitHub Gist</Link>
-        <span className="sep">&middot;</span>
-        <Link href="/vs/hackmd">vs HackMD</Link>
-        <span className="sep">&middot;</span>
-        <Link href="/vs/stackedit">vs StackEdit</Link>
-      </div>
-
       {/* CTA */}
-      <section className="usecase-cta">
+      <section className="closing">
         <h2>
           Share your markdown
           <br />
-          <em>and get it read.</em>
+          <mark>and get it read.</mark>
         </h2>
-        <div className="hero-actions" style={{ justifyContent: "center" }}>
+        <div className="hero-actions">
           <Link href="/new" className="btn-primary">
-            share markdown now
+            Share markdown now
           </Link>
           <Link href="/docs" className="btn-ghost">
-            read the API docs &rarr;
+            Read the API docs
           </Link>
         </div>
       </section>
+      </main>
 
       <SiteFooter />
     </>

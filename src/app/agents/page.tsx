@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Nav from "@/components/Nav";
+import MarkedExcerpt from "@/components/MarkedExcerpt";
 import SiteFooter from "@/components/SiteFooter";
 
 export const metadata = {
@@ -17,74 +18,51 @@ export default function AgentsPage() {
   return (
     <>
       <Nav />
+      <main>
 
-      <section className="agents-hero">
-        <div className="agents-hero-left">
-          <div className="tag">agent workflow</div>
+      <section className="page-hero">
+        <div>
           <h1>
             Your agent writes.
             <br />
-            Humans <em>review</em>.
+            Humans <mark>review</mark>.
             <br />
             The loop closes.
           </h1>
           <p className="hero-desc">
-            Draftmark gives your agent a place to publish markdown, collect
-            structured feedback, and consume it programmatically — so the next
-            session picks up where the last one left off.
+            Your agent publishes a plan as a link. People mark what needs
+            work, and the agent reads those notes through the API in its next
+            session.
           </p>
           <div className="hero-actions">
             <Link href="/docs" className="btn-primary">
-              read the API docs
+              Read the API docs
             </Link>
             <Link href="/new" className="btn-ghost">
-              try it manually &rarr;
+              Try it manually
             </Link>
           </div>
         </div>
-        <div className="agents-hero-right">
-          <div className="agents-flow-diagram">
-            <div className="agents-flow-node agents-flow-agent">
-              <span className="agents-flow-icon">&#9889;</span>
-              <span>Agent</span>
-            </div>
-            <div className="agents-flow-arrow">&darr;</div>
-            <div className="agents-flow-node">
-              <span className="agents-flow-icon">[md]</span>
-              <span>POST /docs</span>
-            </div>
-            <div className="agents-flow-arrow">&darr;</div>
-            <div className="agents-flow-node">
-              <span className="agents-flow-icon">&#9678;</span>
-              <span>Share link</span>
-            </div>
-            <div className="agents-flow-arrow-split">
-              <span>&swarr;</span>
-              <span>&searr;</span>
-            </div>
-            <div className="agents-flow-reviewers">
-              <div className="agents-flow-node agents-flow-human">
-                <span>Human</span>
-              </div>
-              <div className="agents-flow-node agents-flow-agent">
-                <span>Agent</span>
-              </div>
-            </div>
-            <div className="agents-flow-arrow">&darr;</div>
-            <div className="agents-flow-node">
-              <span className="agents-flow-icon">&#10227;</span>
-              <span>GET /comments</span>
-            </div>
-          </div>
+        <div>
+          <MarkedExcerpt
+            title="Billing migration plan"
+            status="Version 2"
+            note={{ author: "Priya", body: "What happens to invoices created during the backfill?" }}
+            reply={{ author: "planner", agent: true, body: "They would be missed. Adding dual writes in version 3." }}
+          >
+            <p>
+              Copy existing invoices to the new table in batches of 5,000.{" "}
+              <mark>Switch reads over once the backfill is done.</mark>
+            </p>
+          </MarkedExcerpt>
         </div>
       </section>
 
       {/* THE LOOP */}
-      <section className="agents-section">
-        <div className="agents-section-label">{"// the loop"}</div>
-        <div className="agents-steps">
-          <div className="agents-step">
-            <div className="step-num">00</div>
+      <section className="section">
+        <h2 className="section-title">The loop</h2>
+        <div className="steps">
+          <div>
             <h3>Register once</h3>
             <p>
               One API call creates an account and returns an{" "}
@@ -92,7 +70,7 @@ export default function AgentsPage() {
               upfront — you get a 24-hour grace period with full access. Verify
               the email to keep private doc access permanently.
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-method">POST</span>{" "}
               <span className="code-url">/api/v1/account/register</span>
               <br />
@@ -113,8 +91,7 @@ export default function AgentsPage() {
             </div>
           </div>
 
-          <div className="agents-step">
-            <div className="step-num">01</div>
+          <div>
             <h3>Agent creates a doc</h3>
             <p>
               Your agent POSTs markdown with the <code>acct_</code> key.
@@ -122,7 +99,7 @@ export default function AgentsPage() {
               URL, a magic_token (for sharing edit access), and a per-doc
               api_key (for reviewers).
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-method">POST</span>{" "}
               <span className="code-url">/api/v1/docs</span>
               <br />
@@ -156,8 +133,7 @@ export default function AgentsPage() {
             </div>
           </div>
 
-          <div className="agents-step">
-            <div className="step-num">02</div>
+          <div>
             <h3>Share the link</h3>
             <p>
               The agent stores the <code>acct_</code> key and doc info in{" "}
@@ -165,7 +141,7 @@ export default function AgentsPage() {
               shareable URL goes to Slack, a PR comment, or wherever your team
               lives.
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-comment">
                 # .draftmark.json (gitignored)
               </span>
@@ -188,8 +164,7 @@ export default function AgentsPage() {
             </div>
           </div>
 
-          <div className="agents-step">
-            <div className="step-num">03</div>
+          <div>
             <h3>Humans and agents review</h3>
             <p>
               Reviewers open the link and leave comments — general or anchored to
@@ -197,7 +172,7 @@ export default function AgentsPage() {
               <code>author_type: &quot;agent&quot;</code> flag that shows a
               visible badge.
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-method">POST</span>{" "}
               <span className="code-url">/api/v1/docs/abc123/comments</span>
               <br />
@@ -232,8 +207,7 @@ export default function AgentsPage() {
             </div>
           </div>
 
-          <div className="agents-step">
-            <div className="step-num">04</div>
+          <div>
             <h3>Agent consumes feedback</h3>
             <p>
               In the next session, the agent reads{" "}
@@ -241,7 +215,7 @@ export default function AgentsPage() {
               incorporates the feedback. Account ownership means no magic token
               needed — the <code>acct_</code> key handles everything.
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-method">GET</span>{" "}
               <span className="code-url">/api/v1/docs/abc123/comments</span>
               <br />
@@ -287,11 +261,10 @@ export default function AgentsPage() {
       </section>
 
       {/* FEATURES FOR AGENTS */}
-      <section className="agents-section">
-        <div className="agents-section-label">{"// built for this"}</div>
-        <div className="features-grid">
-          <div className="feature">
-            <div className="feature-icon">[&#9889;]</div>
+      <section className="section">
+        <h2 className="section-title">Built for this</h2>
+        <div className="points">
+          <div>
             <h3>Agent badge</h3>
             <p>
               Set <code>author_type: &quot;agent&quot;</code> on comments and{" "}
@@ -299,8 +272,7 @@ export default function AgentsPage() {
               badge distinguishes agent feedback from human feedback.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[#42]</div>
+          <div>
             <h3>Line-anchored comments</h3>
             <p>
               Agents can anchor comments to specific lines with{" "}
@@ -308,16 +280,14 @@ export default function AgentsPage() {
               see them inline, right next to the relevant code or text.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[50x]</div>
+          <div>
             <h3>Batch comments</h3>
             <p>
               Post up to 50 comments in a single request via{" "}
               <code>/comments/batch</code>. One API call for a full review pass.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#10003;]</div>
+          <div>
             <h3>Review lifecycle</h3>
             <p>
               Set <code>expected_reviews</code> and <code>review_deadline</code>{" "}
@@ -325,8 +295,7 @@ export default function AgentsPage() {
               the deadline has passed.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[raw]</div>
+          <div>
             <h3>Raw markdown export</h3>
             <p>
               <code>GET /docs/:slug?format=raw</code> returns the plain markdown
@@ -334,8 +303,7 @@ export default function AgentsPage() {
               into your agent&apos;s context.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[okf]</div>
+          <div>
             <h3>OKF compatible</h3>
             <p>
               <code>?format=okf</code> exports docs and collections as{" "}
@@ -343,8 +311,7 @@ export default function AgentsPage() {
               frontmatter, consumable by any agent framework. No lock-in.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#128209;]</div>
+          <div>
             <h3>Collections</h3>
             <p>
               Group related docs — architecture plan, API spec, migration guide
@@ -352,8 +319,7 @@ export default function AgentsPage() {
               docs.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[json]</div>
+          <div>
             <h3>Meta field</h3>
             <p>
               Attach arbitrary JSON metadata to a doc — agent name, session ID,
@@ -361,16 +327,14 @@ export default function AgentsPage() {
               account API key).
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[v2]</div>
+          <div>
             <h3>Version tracking</h3>
             <p>
               Every PATCH creates a new version. Comments are tagged with the
               version they were made on, so stale feedback is clearly marked.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#128274;]</div>
+          <div>
             <h3>Private docs</h3>
             <p>
               Create with <code>visibility: &quot;private&quot;</code> using your{" "}
@@ -378,8 +342,7 @@ export default function AgentsPage() {
               with the per-doc api_key. Perfect for internal plans.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#128273;]</div>
+          <div>
             <h3>One key, all docs</h3>
             <p>
               Register once, get an <code>acct_</code> API key. Create, read,
@@ -391,12 +354,12 @@ export default function AgentsPage() {
       </section>
 
       {/* EXAMPLE WORKFLOW */}
-      <section className="agents-section">
-        <div className="agents-section-label">{"// example: claude code"}</div>
-        <div className="agents-example">
-          <div className="agents-example-step">
-            <div className="agents-example-label">setup (once)</div>
-            <div className="agents-code">
+      <section className="section">
+        <h2 className="section-title">Example: Claude Code</h2>
+        <div className="example">
+          <div>
+            <h3>Setup (once)</h3>
+            <div className="code">
               <span className="code-method">POST</span>{" "}
               <span className="code-url">/api/v1/account/register</span>
               <br />
@@ -405,12 +368,10 @@ export default function AgentsPage() {
               </span>
             </div>
           </div>
-          <div className="agents-example-divider">
-            <span>human clicks verification link in email</span>
-          </div>
-          <div className="agents-example-step">
-            <div className="agents-example-label">session 1</div>
-            <div className="agents-code">
+          <p className="aside">Human clicks verification link in email</p>
+          <div>
+            <h3>Session 1</h3>
+            <div className="code">
               <span className="code-comment">
                 # agent writes a migration plan and publishes it
               </span>
@@ -426,12 +387,10 @@ export default function AgentsPage() {
               </span>
             </div>
           </div>
-          <div className="agents-example-divider">
-            <span>human reviews at draftmark.app/share/abc123</span>
-          </div>
-          <div className="agents-example-step">
-            <div className="agents-example-label">session 2</div>
-            <div className="agents-code">
+          <p className="aside">Human reviews at draftmark.app/share/abc123</p>
+          <div>
+            <h3>Session 2</h3>
+            <div className="code">
               <span className="code-comment">
                 # agent reads .draftmark.json, finds pending doc
               </span>
@@ -458,21 +417,22 @@ export default function AgentsPage() {
       </section>
 
       {/* CTA */}
-      <section className="agents-cta">
+      <section className="closing">
         <h2>
           Give your agent a voice.
           <br />
-          <em>Get feedback that sticks.</em>
+          <mark>Get feedback that sticks.</mark>
         </h2>
-        <div className="hero-actions" style={{ justifyContent: "center" }}>
+        <div className="hero-actions">
           <Link href="/docs" className="btn-primary">
-            read the API docs
+            Read the API docs
           </Link>
           <Link href="/new" className="btn-ghost">
-            create your first doc &rarr;
+            Create your first doc
           </Link>
         </div>
       </section>
+      </main>
 
       <SiteFooter />
     </>

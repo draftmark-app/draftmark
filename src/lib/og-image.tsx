@@ -1,164 +1,172 @@
 import { ImageResponse } from "next/og";
+import { snippet } from "./format";
+import { ogFonts } from "./og-fonts";
 
-// Shared 1200×630 OG card matching the root opengraph-image design.
-// Landing-page routes call renderOgImage() with page-specific copy so each
-// social card is tailored while staying visually consistent with the brand.
+// 1200×630 social cards. Same look as the site: ink on paper, one passage
+// highlighted, "mark" underlined in red.
 
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
 
-type OgImageOptions = {
-  /** Small mono-style label above the title, e.g. "// cli". Optional. */
-  eyebrow?: string;
-  /** Title lines, rendered stacked. */
-  title: string[];
-  /** Supporting sentence under the title. */
-  subtitle: string;
-  /** Short pills along the bottom. */
-  pills: string[];
-};
+const INK = "#111";
+const PEN = "#d92b1a";
+const HIGHLIGHT = "#ffe14d";
 
-export function renderOgImage({
-  eyebrow,
-  title,
-  subtitle,
-  pills,
-}: OgImageOptions) {
+function card(content: React.ReactNode, footer?: string) {
   return new ImageResponse(
     (
       <div
         style={{
-          background: "#0d0d0d",
-          width: "100%",
-          height: "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "center",
-          padding: "80px",
-          fontFamily: "system-ui, sans-serif",
+          justifyContent: "space-between",
+          width: "100%",
+          height: "100%",
+          padding: "64px 72px 56px",
+          background: "#fff",
+          color: INK,
+          fontFamily: "Schibsted Grotesk",
+          fontWeight: 500,
         }}
       >
-        {/* Top accent line */}
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: "4px",
-            background: "#c8b89a",
-          }}
-        />
-
-        {/* Brand */}
+        {content}
         <div
           style={{
             display: "flex",
-            alignItems: "center",
-            gap: "16px",
-            marginBottom: "40px",
+            alignItems: "flex-end",
+            justifyContent: "space-between",
+            fontSize: 26,
+            color: "#5b5b5b",
           }}
         >
-          <div
-            style={{
-              width: "48px",
-              height: "48px",
-              background: "#c8b89a",
-              borderRadius: "10px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: "28px",
-              color: "#0d0d0d",
-              fontWeight: 700,
-            }}
-          >
-            D
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
+            <span style={{ fontSize: 38, fontWeight: 800, letterSpacing: "-0.03em", color: INK }}>
+              draftmark
+            </span>
+            <svg width="98" height="11" viewBox="0 0 90 10">
+              <path
+                d="M2 6c18-5 34 3 50-1s24-2 35 0"
+                fill="none"
+                stroke={PEN}
+                strokeWidth="3.4"
+                strokeLinecap="round"
+              />
+            </svg>
           </div>
-          <span
-            style={{
-              fontSize: "32px",
-              color: "#8a8a8a",
-              letterSpacing: "-0.02em",
-            }}
-          >
-            draftmark.app
-          </span>
-        </div>
-
-        {/* Eyebrow */}
-        {eyebrow ? (
-          <div
-            style={{
-              display: "flex",
-              fontSize: "22px",
-              color: "#c8b89a",
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              marginBottom: "20px",
-            }}
-          >
-            {eyebrow}
-          </div>
-        ) : null}
-
-        {/* Title */}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            fontSize: "64px",
-            fontWeight: 700,
-            color: "#e8e6e1",
-            lineHeight: 1.15,
-            letterSpacing: "-0.03em",
-            marginBottom: "24px",
-          }}
-        >
-          {title.map((line) => (
-            <span key={line}>{line}</span>
-          ))}
-        </div>
-
-        {/* Subtitle */}
-        <div
-          style={{
-            display: "flex",
-            fontSize: "28px",
-            color: "#8a8a8a",
-            lineHeight: 1.5,
-          }}
-        >
-          {subtitle}
-        </div>
-
-        {/* Feature pills */}
-        <div
-          style={{
-            display: "flex",
-            gap: "12px",
-            marginTop: "48px",
-          }}
-        >
-          {pills.map((label) => (
-            <div
-              key={label}
-              style={{
-                display: "flex",
-                padding: "10px 20px",
-                background: "#1a1a1a",
-                border: "1px solid #242424",
-                borderRadius: "8px",
-                fontSize: "20px",
-                color: "#c8b89a",
-              }}
-            >
-              {label}
-            </div>
-          ))}
+          {footer ? <span style={{ paddingBottom: 12 }}>{footer}</span> : null}
         </div>
       </div>
     ),
-    { ...OG_SIZE }
+    { ...OG_SIZE, fonts: ogFonts() }
+  );
+}
+
+const column = { display: "flex", flexDirection: "column" } as const;
+
+const headline = {
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "flex-start",
+  fontWeight: 800,
+  letterSpacing: "-0.05em",
+  lineHeight: 1.08,
+} as const;
+
+/** A stroke of highlighter behind one line of a headline. */
+function Marked({ children }: { children: string }) {
+  return (
+    <div style={{ position: "relative", display: "flex" }}>
+      <div
+        style={{
+          position: "absolute",
+          top: "18%",
+          bottom: "12%",
+          left: -10,
+          right: -14,
+          background: HIGHLIGHT,
+          transform: "skewX(-8deg)",
+        }}
+      />
+      <span style={{ position: "relative" }}>{children}</span>
+    </div>
+  );
+}
+
+/** Card for a landing page. The last title line is highlighted. */
+export function renderOgImage({
+  title,
+  subtitle,
+}: {
+  title: string[];
+  subtitle: string;
+}) {
+  return card(
+    <div style={column}>
+      <div style={{ ...headline, fontSize: 92 }}>
+        {title.map((line, i) =>
+          i === title.length - 1 ? (
+            <Marked key={line}>{line}</Marked>
+          ) : (
+            <span key={line}>{line}</span>
+          )
+        )}
+      </div>
+      <div style={{ display: "flex", marginTop: 36, maxWidth: 900, fontSize: 32, lineHeight: 1.4 }}>
+        {subtitle}
+      </div>
+    </div>
+  );
+}
+
+/** Card for the site itself: the home page headline, edits and all. */
+export function renderHomeOgImage() {
+  return card(
+    <div style={{ ...headline, fontSize: 116 }}>
+      <div style={{ display: "flex" }}>
+        <span>Get your</span>
+        <div style={{ position: "relative", display: "flex", margin: "0 30px" }}>
+          <span style={{ color: "#b9b9b9" }}>draft</span>
+          <svg
+            width="290"
+            height="24"
+            viewBox="0 0 100 10"
+            preserveAspectRatio="none"
+            style={{ position: "absolute", left: -10, top: 62 }}
+          >
+            <path d="M0 6C20 2 40 9 62 4S92 6 100 3" fill="none" stroke={PEN} strokeWidth="2.4" />
+          </svg>
+        </div>
+        <span style={{ color: PEN }}>plan</span>
+      </div>
+      <Marked>marked up</Marked>
+      <span>before it ships.</span>
+    </div>,
+    "Share markdown. People and agents mark the exact line."
+  );
+}
+
+/** Card for a doc. Callers decide what may be shown of a private one. */
+export function renderDocOgImage({
+  title,
+  content,
+  footer,
+}: {
+  title: string;
+  content: string;
+  footer?: string;
+}) {
+  const preview = snippet(content, 200);
+  return card(
+    <div style={column}>
+      <div style={{ ...headline, fontSize: title.length > 40 ? 64 : 80 }}>
+        {title.length > 90 ? `${title.slice(0, 90).trimEnd()}…` : title}
+      </div>
+      {preview ? (
+        <div style={{ display: "flex", marginTop: 32, fontSize: 30, lineHeight: 1.45 }}>
+          {preview}
+        </div>
+      ) : null}
+    </div>,
+    footer
   );
 }

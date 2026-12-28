@@ -1,4 +1,5 @@
 import Nav from "@/components/Nav";
+import SiteFooter from "@/components/SiteFooter";
 
 export const metadata = {
   title: "Terms of Service",
@@ -11,7 +12,7 @@ export default function TermsPage() {
     <>
       <Nav />
 
-      <main className="static-page">
+      <main className="prose">
         <h1>Terms of Service</h1>
         <p className="page-updated">Last updated: March 2026</p>
 
@@ -87,6 +88,7 @@ export default function TermsPage() {
           <a href="mailto:hello@draftmark.app">hello@draftmark.app</a>.
         </p>
       </main>
+      <SiteFooter />
     </>
   );
 }

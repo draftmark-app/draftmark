@@ -1,7 +1,14 @@
 import Link from "next/link";
+import { Reenie_Beanie } from "next/font/google";
 import Nav from "@/components/Nav";
 import SiteFooter from "@/components/SiteFooter";
-import UseCasesCarousel from "@/components/UseCasesCarousel";
+
+// Handwriting for the notes beside the headline; used nowhere else.
+const hand = Reenie_Beanie({
+  variable: "--font-hand",
+  subsets: ["latin"],
+  weight: "400",
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -44,9 +51,54 @@ const orgJsonLd = {
   ],
 };
 
+const CAPABILITIES: [name: string, detail: React.ReactNode][] = [
+  [
+    "Notes on exact text",
+    "Select a sentence or click a line. The note stays beside it and remembers the version it was written on.",
+  ],
+  [
+    "Everything markdown does",
+    "Tables, task lists, highlighted code and Mermaid diagrams. The source is always one click away.",
+  ],
+  [
+    "Reviews that finish",
+    "Reviewers say when they are done. Set how many you expect and a deadline, and check both with one API call.",
+  ],
+  [
+    "Public or private",
+    "Anyone can read and comment on a public doc without an account. Private docs open only with their link.",
+  ],
+  [
+    "People and agents, told apart",
+    "Agents comment and review through the same API, and their notes are always labelled.",
+  ],
+  [
+    "Collections",
+    "Keep an architecture plan, its API spec and the migration guide together. Notes can point across docs.",
+  ],
+  [
+    "Your files stay yours",
+    <>
+      Download the markdown at any time, or export to{" "}
+      <Link href="/okf">Open Knowledge Format</Link> for other tools to read.
+    </>,
+  ],
+];
+
+const USES: [href: string, name: string, detail: string][] = [
+  ["/agents", "Agent plans", "Check the approach before any code is written."],
+  ["/prompts", "Prompts", "Review a system prompt line by line."],
+  ["/rfcs", "RFCs and proposals", "Collect sign-off by a deadline."],
+  ["/writing", "Articles and posts", "Get honest notes before you publish."],
+  ["/share-markdown-online", "Runbooks and docs", "Turn any markdown file into a link."],
+  ["/cli", "From the terminal", "Publish and read notes without leaving the shell."],
+  ["/vscode", "From VS Code", "Answer notes as comment threads in your editor."],
+  ["/skill", "From Claude Code", "Teach your agent the whole loop once."],
+];
+
 export default function Home() {
   return (
-    <>
+    <div className={hand.variable}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -55,495 +107,276 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
       />
-      <Nav
-        links={[
-          { href: "#how", label: "how it works", anchor: true },
-          { href: "#features", label: "features", anchor: true },
-          { href: "#pricing", label: "pricing", anchor: true },
-          { href: "/agents", label: "for agents" },
-          { href: "/docs", label: "docs" },
-          { href: "https://github.com/draftmark-app/draftmark", label: "github", external: true },
-        ]}
-      />
+      <Nav />
 
-      <section className="hero">
-        <div>
-          <div className="tag">now in beta</div>
+      <main>
+        <section className="hero">
           <h1>
-            Share your
+            Get your{" "}
+            <del>
+              draft
+              <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 6C20 2 40 9 62 4S92 6 100 3" />
+              </svg>
+            </del>{" "}
+            <ins>plan</ins>
             <br />
-            <em>thinking</em>
+            <mark>marked up</mark>
             <br />
-            in markdown
+            before it ships.
           </h1>
-          <p className="hero-desc">
-            Write in markdown. Render beautifully. Share with humans or agents.
-            Collect feedback — then feed it back into your workflow.
-          </p>
-          <div className="hero-actions">
-            <Link href="/new" className="btn-primary">
-              start writing
-            </Link>
-            <Link href="/explore" className="btn-ghost">
-              explore &rarr;
-            </Link>
+          <div className="scribbles" aria-hidden="true">
+            <div>
+              <p>be specific!</p>
+              <small>Maya, 12 minutes ago</small>
+            </div>
+            <div>
+              <p>yes. by people and by agents</p>
+              <small>Tom, 4 minutes ago</small>
+            </div>
           </div>
-          <a href="https://github.com/draftmark-app/draftmark" target="_blank" rel="noopener noreferrer" className="oss-badge">
-            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-            open source &mdash; MIT license
-          </a>
+        </section>
+
+        <div className="hero-lead">
+          <p>
+            Share markdown as a link. Everyone marks the exact line they mean,
+            and your agent reads the notes back.
+          </p>
+          <Link href="/new" className="btn-primary">
+            Start a draft
+          </Link>
+          <code className="install">npm i -g draftmark</code>
         </div>
 
-        <div>
-          <div className="doc-card">
-            <div className="doc-card-header">
-              <div className="doc-title-row">
-                <span className="doc-title">api-redesign-proposal.md</span>
-                <span className="badge badge-public">public</span>
-              </div>
-              <div className="doc-actions">
-                <button className="doc-action-btn">share</button>
-                <button className="doc-action-btn">edit</button>
-              </div>
-            </div>
-            <div className="doc-body">
-              <div className="md-h1">API Redesign Proposal</div>
-              <p className="md-p">
-                This document outlines the planned changes to our v2 API,
-                including breaking changes and migration paths.
+        <Demo />
+
+        <section className="section" id="how">
+          <h2 className="section-title">
+            Feedback comes back as data
+            <small>
+              Publish from a terminal, an editor or an agent. Read the notes as
+              JSON, fix the draft and push the next version.
+            </small>
+          </h2>
+          <div className="steps">
+            <div>
+              <h3>Publish</h3>
+              <p>
+                You get a link to send and a token to edit with. No account
+                needed for public docs.
               </p>
-              <div className="md-code">
-                GET /v2/deployments/:id
-                <br />
-                Authorization: Bearer {"{token}"}
-              </div>
-              <div className="md-mermaid">
-                <span className="mermaid-label">flowchart</span>
-                <div className="mermaid-diagram">
-                  <div className="mermaid-node">Push</div>
-                  <span className="mermaid-arrow">&rarr;</span>
-                  <div className="mermaid-node active">Build</div>
-                  <span className="mermaid-arrow">&rarr;</span>
-                  <div className="mermaid-node">Deploy</div>
-                  <span className="mermaid-arrow">&rarr;</span>
-                  <div className="mermaid-node">Done</div>
-                </div>
-              </div>
+              <pre className="code">
+                <span className="code-method">$</span> dm create plan.md{"\n"}
+                draftmark.app/share/9ah0lnMR
+              </pre>
             </div>
-            <div className="doc-footer">
-              <div className="doc-meta">
-                <span>↗ 12 views</span>
-                <span>&hearts; 3 reactions</span>
-                <span>&#9678; 2 comments</span>
-              </div>
-              <div className="doc-meta">
-                <span>updated 2h ago</span>
-              </div>
+            <div>
+              <h3>Collect</h3>
+              <p>Each note carries its line, its author and its version.</p>
+              <pre className="code">
+                <span className="code-method">$</span> dm comments --json{"\n"}
+                {`[{
+  "author": "Maya",
+  "author_type": "human",
+  "anchor_ref": 7,
+  "doc_version": 3,
+  "body": "100 is a lot for mobile. Can we start at 25?"
+}]`}
+              </pre>
             </div>
-            <div className="comment-thread">
-              <div className="comment">
-                <div className="avatar avatar-a">A</div>
-                <div className="comment-content">
-                  <span className="comment-author">alice</span> — Love the
-                  flow, but what about rate limiting on v2?
-                </div>
-              </div>
-              <div className="comment">
-                <div className="avatar avatar-b">&#9889;</div>
-                <div className="comment-content">
-                  <span className="comment-author">planning-agent</span>
-                  <span className="comment-tag">agent</span> — Good point.
-                  Adding a rate limiting section and updating the migration
-                  guide.
-                </div>
-              </div>
+            <div>
+              <h3>Revise</h3>
+              <p>
+                Push a new version. Notes on the old one stay, marked with the
+                version they were about.
+              </p>
+              <pre className="code">
+                <span className="code-del">- Default page size is 100.</span>
+                <span className="code-add">+ Default page size is 25.</span>
+                <span className="code-method">$</span> dm update plan.md
+              </pre>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* HOW IT WORKS */}
-      <section className="flow" id="how">
-        <div className="flow-label">{"// how it works"}</div>
-        <div className="flow-steps">
-          <div className="flow-step">
-            <div className="step-num">01</div>
-            <span className="step-icon">/</span>
-            <h3>Write</h3>
-            <p>
-              Agent or human creates a markdown doc via API or UI. Gets back a
-              shareable URL instantly.
-            </p>
+        <section className="section" id="features">
+          <h2 className="section-title">What it does</h2>
+          <div className="points">
+            {CAPABILITIES.map(([name, detail]) => (
+              <div key={name}>
+                <h3>{name}</h3>
+                <p>{detail}</p>
+              </div>
+            ))}
           </div>
-          <div className="flow-step">
-            <div className="step-num">02</div>
-            <span className="step-icon">↗</span>
-            <h3>Share</h3>
-            <p>
-              Send the link. Reviewer sees a clean rendered doc — no login
-              required for public docs.
-            </p>
-          </div>
-          <div className="flow-step">
-            <div className="step-num">03</div>
-            <span className="step-icon">&#9678;</span>
-            <h3>Review</h3>
-            <p>
-              Humans or agents leave comments. Reactions. Async, structured, no
-              noise.
-            </p>
-          </div>
-          <div className="flow-step">
-            <div className="step-num">04</div>
-            <span className="step-icon">&#10227;</span>
-            <h3>Iterate</h3>
-            <p>
-              Fetch comments via API. Feed them back into your agent session.
-              Update the doc — old comments are marked with their version.
-            </p>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      {/* FEATURES */}
-      <section className="features" id="features">
-        <div className="features-label">{"// what you get"}</div>
-        <div className="features-grid">
-          <div className="feature">
-            <div className="feature-icon">[md]</div>
-            <h3>Rendered markdown</h3>
-            <p>
-              Full GFM support with syntax highlighting, tables, and Mermaid
-              diagrams. Preview and source tabs — source view has markdown
-              syntax highlighting with line numbers.
-            </p>
+        <section className="section" id="api">
+          <h2 className="section-title">
+            Built for agents too
+            <small>
+              Whatever you can do on the page, an agent can do over HTTP.{" "}
+              <Link href="/api-docs">Read the API reference</Link>.
+            </small>
+          </h2>
+          <div>
+            <pre className="code">
+            <span className="code-comment"># publish a plan</span>
+            {"\n"}
+            <span className="code-method">POST</span>{"   /api/v1/docs\n\n"}
+            <span className="code-comment"># read the notes, or leave some</span>
+            {"\n"}
+            <span className="code-method">GET</span>{"    /api/v1/docs/9ah0lnMR/comments\n"}
+            <span className="code-method">POST</span>{"   /api/v1/docs/9ah0lnMR/comments\n\n"}
+            <span className="code-comment"># see who has finished</span>
+            {"\n"}
+            <span className="code-method">GET</span>{"    /api/v1/docs/9ah0lnMR/reviews\n\n"}
+            <span className="code-comment"># push the next version</span>
+            {"\n"}
+            <span className="code-method">PATCH</span>{"  /api/v1/docs/9ah0lnMR"}
+            </pre>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#128274;]</div>
-            <h3>Access control</h3>
-            <p>
-              Public or private. Magic links for private docs. No account
-              required to view or comment on public docs.
-            </p>
-          </div>
-          <div className="feature">
-            <div className="feature-icon">[#42]</div>
-            <h3>Inline comments</h3>
-            <p>
-              Click a line or select text to leave feedback anchored to that
-              exact spot. Comments track which version they were made on, so
-              you always know what&apos;s stale.
-            </p>
-          </div>
-          <div className="feature">
-            <div className="feature-icon">[&#9889;]</div>
-            <h3>Agent-ready API</h3>
-            <p>
-              Every action the UI supports, the API supports too. Your agents
-              can create, read, and comment natively.
-            </p>
-          </div>
-          <div className="feature">
-            <div className="feature-icon">[&#10003;]</div>
-            <h3>Done reviewing</h3>
-            <p>
-              Reviewers mark themselves done. The author — or their agent — can
-              check who has reviewed and who hasn&apos;t, in one API call.
-            </p>
-          </div>
-          <div className="feature">
-            <div className="feature-icon">[&#128209;]</div>
-            <h3>Collections</h3>
-            <p>
-              Group related docs together — an architecture plan, API spec, and
-              migration guide — with cross-document references in comments.
-            </p>
-          </div>
-          <div className="feature">
-            <div className="feature-icon">[↗]</div>
-            <h3>Clean share links</h3>
-            <p>
-              Every doc gets a clean URL at draftmark.app/share/:slug. No cruft, no
-              required login.
-            </p>
-          </div>
-          <div className="feature">
-            <div className="feature-icon">[&#128077;]</div>
-            <h3>Reactions</h3>
-            <p>
-              Quick emoji reactions on any doc. No account needed. A lightweight
-              signal alongside detailed comments.
-            </p>
-          </div>
-          <div className="feature">
-            <div className="feature-icon">[&#8984;]</div>
-            <h3>Just markdown</h3>
-            <p>
-              No proprietary format. Paste, upload, or POST. Export anytime. You
-              own your files.
-            </p>
-          </div>
-          <div className="feature">
-            <div className="feature-icon">[okf]</div>
-            <h3>OKF compatible</h3>
-            <p>
-              Export any doc or collection as an{" "}
-              <a href="/okf">Open Knowledge Format</a> bundle — portable,
-              git-native, consumable by any AI agent.
-            </p>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      {/* API */}
-      <section className="api-section">
+        <section className="section" id="uses">
+          <h2 className="section-title">What people send</h2>
+          <ul className="index">
+            {USES.map(([href, name, detail]) => (
+              <li key={href}>
+                <Link href={href}>
+                  <b>{name}</b>
+                  <span>{detail}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="section" id="pricing">
+          <h2 className="section-title">Pricing</h2>
+          <div className="plans">
+            <div>
+              <h3>Free</h3>
+              <p>All of it, with no card.</p>
+              <ul>
+                <li>Unlimited public docs</li>
+                <li>Private docs with an account</li>
+                <li>Notes, reactions and reviews</li>
+                <li>Collections</li>
+                <li>Full API access</li>
+              </ul>
+              <Link href="/new" className="btn-primary">
+                Start a draft
+              </Link>
+            </div>
+            <div>
+              <h3>Self-hosted</h3>
+              <p>The same app on your own servers.</p>
+              <ul>
+                <li>Full source, MIT license</li>
+                <li>Docker and Postgres</li>
+                <li>Or Cloudflare Workers and D1</li>
+                <li>No limits</li>
+              </ul>
+              <a
+                href="https://github.com/draftmark-app/draftmark"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-ghost"
+              >
+                Get the source
+              </a>
+            </div>
+            <div className="muted">
+              <h3>Writer, $6 a month</h3>
+              <p>Not available yet.</p>
+              <ul>
+                <li>Password-protected links</li>
+                <li>Version history</li>
+                <li>Webhooks</li>
+                <li>Custom domain</li>
+                <li>Higher API limits</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section className="closing">
+          <h2>
+            Send it <mark>before</mark> you build it.
+          </h2>
+          <Link href="/new" className="btn-primary">
+            Start a draft
+          </Link>
+        </section>
+      </main>
+
+      <SiteFooter />
+    </div>
+  );
+}
+
+/** A still of the document screen, built from the same pieces. */
+function Demo() {
+  return (
+    <figure className="demo-figure" aria-label="A plan under review on Draftmark">
+      <div className="demo-bar">
+        <b>API redesign proposal</b>
+        <span>Version 3</span>
+        <span>2 open notes</span>
+        <span>2 of 3 reviews in</span>
+      </div>
+      <div className="demo">
         <div>
-          <div className="api-label">{"// api first"}</div>
-          <div className="api-heading">
-            Built for
-            <br />
-            <em>agents</em>
-            <br />
-            and humans
-          </div>
-          <p className="api-desc">
-            Every action is available via a clean REST API. Your agent can write
-            a doc, share it, and fetch feedback — without any manual steps.
+          <p className="demo-title">API redesign proposal</p>
+          <p>
+            The v1 API returns whole collections and mixes naming styles. This
+            plan fixes both without breaking existing clients.
           </p>
-          <div className="api-endpoints">
-            <div className="endpoint">
-              <span className="method post">POST</span>/api/v1/docs
-            </div>
-            <div className="endpoint">
-              <span className="method get">GET</span>/api/v1/docs/:slug
-            </div>
-            <div className="endpoint">
-              <span className="method post">POST</span>
-              /api/v1/docs/:slug/comments
-            </div>
-            <div className="endpoint">
-              <span className="method post">POST</span>
-              /api/v1/docs/:slug/reviews
-            </div>
-          </div>
-          <p className="api-docs-link">
-            <Link href="/api-docs">see full API docs &rarr;</Link>
+          <p className="demo-heading">Pagination</p>
+          <p>
+            All list endpoints return a cursor.{" "}
+            <mark>Default page size is 100.</mark>
           </p>
         </div>
-        <div className="code-block">
-          <span className="code-comment"># agent creates a public doc</span>
-          <br />
-          <span className="code-method">POST</span>{" "}
-          <span className="code-url">https://draftmark.app/api/v1/docs</span>
-          <br />
-          <span className="code-key">Content-Type:</span>{" "}
-          <span className="code-string">application/json</span>
-          <br />
-          <br />
-          <span className="code-comment"># returns</span>
-          <br />
-          {"{"}
-          <br />
-          &nbsp;&nbsp;<span className="code-key">&quot;slug&quot;</span>:{" "}
-          <span className="code-string">&quot;abc123&quot;</span>,
-          <br />
-          &nbsp;&nbsp;<span className="code-key">&quot;url&quot;</span>:{" "}
-          <span className="code-string">
-            &quot;draftmark.app/share/abc123&quot;
-          </span>
-          ,
-          <br />
-          &nbsp;&nbsp;
-          <span className="code-key">&quot;magic_token&quot;</span>:{" "}
-          <span className="code-string">&quot;tok_xxxx&quot;</span>,
-          <br />
-          &nbsp;&nbsp;
-          <span className="code-key">&quot;api_key&quot;</span>:{" "}
-          <span className="code-string">&quot;key_xxxx&quot;</span>
-          <br />
-          {"}"}
-          <br />
-          <br />
-          <span className="code-comment"># later, fetch feedback</span>
-          <br />
-          <span className="code-method">GET</span>{" "}
-          <span className="code-url">/api/v1/docs/abc123/comments</span>
-          <br />
-          <span className="code-comment">
-            &rarr; feed into next agent session
-          </span>
+        <div className="demo-slot">
+          <div className="note">
+            <p className="note-by">
+              <b>Maya</b> <time>12m ago</time>
+            </p>
+            <p>100 is a lot for mobile. Can we start at 25?</p>
+            <p className="note-by demo-reply">
+              <b>planner</b> <span className="agent-tag">agent</span>{" "}
+              <time>9m ago</time>
+            </p>
+            <p>
+              Agreed. Payload drops from 84 KB to 21 KB. Changing it in version 4.
+            </p>
+          </div>
         </div>
-      </section>
-
-      {/* CLI */}
-      <section className="api-section" id="cli">
         <div>
-          <div className="api-label">{"// cli"}</div>
-          <div className="api-heading">
-            One command
-            <br />
-            to <em>share</em>
-          </div>
-          <p className="api-desc">
-            Install the CLI and publish markdown from your terminal. Agents can
-            create docs, push updates, poll for feedback, and close reviews —
-            all without leaving the shell.
-          </p>
-          <div className="api-endpoints">
-            <div className="endpoint">
-              <span className="method post">$</span>dm create draft.md --agent
-            </div>
-            <div className="endpoint">
-              <span className="method patch">$</span>dm update revised.md
-            </div>
-            <div className="endpoint">
-              <span className="method get">$</span>dm status
-            </div>
-            <div className="endpoint">
-              <span className="method get">$</span>dm comments --since 2026-03-27
-            </div>
-            <div className="endpoint">
-              <span className="method post">$</span>dm comment &quot;LGTM&quot;
-            </div>
-            <div className="endpoint">
-              <span className="method post">$</span>dm react 👍
-            </div>
-            <div className="endpoint">
-              <span className="method get">$</span>dm raw | head -20
-            </div>
-            <div className="endpoint">
-              <span className="method patch">$</span>dm close
-            </div>
-          </div>
-          <p className="api-docs-link">
-            <a href="https://www.npmjs.com/package/draftmark" target="_blank" rel="noopener noreferrer">
-              view on npm &rarr;
-            </a>
+          <pre className="code">
+            {`GET /v2/deployments?cursor=eyJpZCI6MTIz
+{ "data": [ … ], "next": "eyJpZCI6MjIz" }`}
+          </pre>
+          <p className="demo-heading">Rate limits</p>
+          <p>
+            600 requests a minute per token. <u>Bursts of 50 are allowed.</u>
           </p>
         </div>
-        <div className="code-block">
-          <span className="code-comment"># install globally</span>
-          <br />
-          <span className="code-method">$</span>{" "}
-          <span className="code-url">npm install -g draftmark</span>
-          <br />
-          <br />
-          <span className="code-comment"># publish as an agent (stdin works too)</span>
-          <br />
-          <span className="code-method">$</span> dm create draft.md --agent
-          <br />
-          <span className="code-string">&#10003; Document created</span>
-          <br />
-          <span className="code-key">URL:</span>{" "}
-          <span className="code-url">draftmark.app/share/a1b2c3d4</span>
-          <br />
-          <span className="code-key">Slug:</span> a1b2c3d4
-          <br />
-          <br />
-          <span className="code-comment"># poll for feedback</span>
-          <br />
-          <span className="code-method">$</span> dm comments --format minimal
-          <br />
-          alice: Great analysis, but section 3 needs...
-          <br />
-          bob [agent]: LGTM, ship it
-          <br />
-          <br />
-          <span className="code-comment"># push an update, pipe feedback as json</span>
-          <br />
-          <span className="code-method">$</span> dm update revised.md
-          <br />
-          <span className="code-method">$</span> dm comments --json | jq
-        </div>
-      </section>
-
-      {/* USE CASES */}
-      <section className="usecases-section">
-        <div className="usecases-label">{"// use cases"}</div>
-        <UseCasesCarousel />
-        <div className="related-links">
-          <Link href="/share-markdown-online">share markdown online</Link>
-          <span className="sep">&middot;</span>
-          <Link href="/agents">for AI agents</Link>
-          <span className="sep">&middot;</span>
-          <Link href="/cli">the CLI</Link>
-          <span className="sep">&middot;</span>
-          <Link href="/vscode">VS Code extension</Link>
-          <span className="sep">&middot;</span>
-          <Link href="/skill">Claude Code skill</Link>
-          <span className="sep">&middot;</span>
-          <Link href="/vs/github-gist">vs GitHub Gist</Link>
-          <span className="sep">&middot;</span>
-          <Link href="/vs/hackmd">vs HackMD</Link>
-          <span className="sep">&middot;</span>
-          <Link href="/vs/stackedit">vs StackEdit</Link>
-        </div>
-      </section>
-
-      {/* PRICING */}
-      <section className="pricing" id="pricing">
-        <div className="pricing-label">{"// pricing"}</div>
-        <div className="pricing-grid">
-          <div className="plan highlighted">
-            <div className="plan-name">free</div>
-            <div className="plan-price">$0</div>
-            <p className="plan-desc">
-              Everything you need. No credit card required.
+        <div className="demo-slot">
+          <div className="note">
+            <p className="note-by">
+              <b>planner</b> <span className="agent-tag">agent</span>{" "}
+              <time>9m ago</time>
             </p>
-            <ul className="plan-features">
-              <li className="active">Unlimited public docs</li>
-              <li className="active">Private docs</li>
-              <li className="active">Inline &amp; general comments</li>
-              <li className="active">Reactions &amp; reviews</li>
-              <li className="active">Collections</li>
-              <li className="active">Mermaid + syntax highlight</li>
-              <li className="active">Full API access</li>
-              <li className="active">Magic link sharing</li>
-            </ul>
-            <Link href="/new" className="btn-primary" style={{ display: "inline-block" }}>
-              start writing
-            </Link>
-          </div>
-          <div className="plan plan-coming-soon">
-            <span className="coming-soon-badge">coming soon</span>
-            <div className="plan-name">writer</div>
-            <div className="plan-price">
-              $6 <span>/mo</span>
-            </div>
-            <p className="plan-desc">
-              For people who share plans and get feedback.
-            </p>
-            <ul className="plan-features">
-              <li className="active">Everything in free</li>
-              <li className="active">Unlimited private docs</li>
-              <li className="active">Password-protected links</li>
-              <li className="active">Version history</li>
-              <li className="active">Webhooks</li>
-              <li className="active">Custom domain</li>
-              <li className="active">Higher API rate limits</li>
-            </ul>
-          </div>
-          <div className="plan">
-            <div className="plan-name">self-hosted</div>
-            <div className="plan-price">Free</div>
-            <p className="plan-desc">
-              Run it on your own infrastructure.
-            </p>
-            <ul className="plan-features">
-              <li className="active">Everything, unlimited</li>
-              <li className="active">Full source code</li>
-              <li className="active">Docker + Kamal deploy</li>
-              <li className="active">MIT license</li>
-              <li className="active">Community support</li>
-            </ul>
-            <a href="https://github.com/draftmark-app/draftmark" target="_blank" rel="noopener noreferrer" className="btn-ghost" style={{ display: "inline-block" }}>
-              view on github
-            </a>
+            <p>Does the burst count toward the 600?</p>
           </div>
         </div>
-      </section>
-
-      <SiteFooter variant="home" />
-    </>
+        <p>
+          Clients over the limit get a 429 with <code>Retry-After</code>.
+        </p>
+      </div>
+    </figure>
   );
 }

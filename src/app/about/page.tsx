@@ -1,4 +1,5 @@
 import Nav from "@/components/Nav";
+import SiteFooter from "@/components/SiteFooter";
 
 export const metadata = {
   title: "About",
@@ -16,7 +17,7 @@ export default function AboutPage() {
     <>
       <Nav />
 
-      <main className="static-page">
+      <main className="prose">
         <h1>About Draftmark</h1>
 
         <p>
@@ -54,6 +55,7 @@ export default function AboutPage() {
           <a href="mailto:hello@draftmark.app">hello@draftmark.app</a>.
         </p>
       </main>
+      <SiteFooter />
     </>
   );
 }

@@ -4,6 +4,7 @@ import { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Nav from "@/components/Nav";
+import { count } from "@/lib/format";
 import AccountApiKeys from "@/components/AccountApiKeys";
 
 type Doc = {
@@ -22,9 +23,20 @@ type Doc = {
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<><Nav /><div className="dashboard-page"><p style={{ color: "var(--muted)" }}>Loading...</p></div></>}>
+    <Suspense fallback={<Loading />}>
       <DashboardContent />
     </Suspense>
+  );
+}
+
+function Loading() {
+  return (
+    <>
+      <Nav />
+      <main className="page">
+        <p className="muted">Loading…</p>
+      </main>
+    </>
   );
 }
 
@@ -69,109 +81,80 @@ function DashboardContent() {
     router.push("/");
   }
 
-  if (loading) {
-    return (
-      <>
-        <Nav />
-        <div className="dashboard-page">
-          <p style={{ color: "var(--muted)" }}>Loading...</p>
-        </div>
-      </>
-    );
-  }
+  if (loading) return <Loading />;
 
   return (
     <>
       <Nav />
-      <div className="dashboard-page">
-        <div className="dashboard-header">
-          <div>
-            <h1>Dashboard</h1>
-            <p className="dashboard-email">{userEmail}</p>
-          </div>
-          <button className="btn-ghost" onClick={handleLogout}>
-            sign out
-          </button>
+      <main className="page">
+        <div className="page-head">
+          <h1>Your docs</h1>
+          <Link href="/new" className="btn-primary">
+            Start a draft
+          </Link>
         </div>
 
-        <section className="dashboard-section">
-          <div className="dashboard-section-header">
-            <h2>Your documents</h2>
-            <Link href="/new" className="btn-primary btn-small">
-              new doc
-            </Link>
-          </div>
-
-          {docs.length === 0 ? (
-            <p className="dashboard-empty">
-              No documents yet. <Link href="/new">Create your first one.</Link>
-            </p>
-          ) : (
-            <div className="dashboard-docs">
-              {docs.map((doc) => (
-                <div key={doc.slug} className="dashboard-doc-row">
-                  <Link
-                    href={`/share/${doc.slug}`}
-                    className="dashboard-doc-card"
+        {docs.length === 0 ? (
+          <p className="page-lead">
+            Nothing here yet. Docs you create while signed in show up on this
+            page.
+          </p>
+        ) : (
+          <div className="doc-list">
+            {docs.map((doc) => (
+              <div key={doc.slug} className="doc-row">
+                <Link href={`/share/${doc.slug}`}>
+                  <h2>{doc.title || "Untitled"}</h2>
+                  <span className="tag-line">
+                    {doc.visibility === "private" && (
+                      <span className="state-private">Private</span>
+                    )}
+                    {doc.status === "review_closed" && <span>Review closed</span>}
+                    <span>{count(doc.comments_count, "note")}</span>
+                    <span>{count(doc.reviews_count, "review")}</span>
+                    <span>{count(doc.views_count, "view")}</span>
+                    <span>
+                      Updated {new Date(doc.updated_at).toLocaleDateString()}
+                    </span>
+                  </span>
+                </Link>
+                {doc.visibility === "private" && doc.share_token && (
+                  <button
+                    type="button"
+                    className="text-btn"
+                    onClick={() => {
+                      const url = `${window.location.origin}/share/${doc.slug}?share_token=${encodeURIComponent(doc.share_token!)}`;
+                      navigator.clipboard.writeText(url);
+                      setCopiedSlug(doc.slug);
+                      setTimeout(() => setCopiedSlug(null), 2000);
+                    }}
                   >
-                    <div className="dashboard-doc-title">
-                      {doc.title || "Untitled"}
-                      <span className={`badge-vis badge-${doc.visibility}`}>
-                        {doc.visibility}
-                      </span>
-                      {doc.status === "review_closed" && (
-                        <span className="badge-status">closed</span>
-                      )}
-                    </div>
-                    <div className="dashboard-doc-stats">
-                      <span>{doc.views_count} views</span>
-                      <span>{doc.comments_count} comments</span>
-                      <span>{doc.reviews_count} reviews</span>
-                      <span className="dashboard-doc-date">
-                        {new Date(doc.updated_at).toLocaleDateString()}
-                      </span>
-                    </div>
-                  </Link>
-                  {doc.visibility === "private" && doc.share_token && (
-                    <button
-                      className="dashboard-share-btn"
-                      title={copiedSlug === doc.slug ? "Copied!" : "Copy share link"}
-                      onClick={() => {
-                        const url = `${window.location.origin}/share/${doc.slug}?share_token=${encodeURIComponent(doc.share_token!)}`;
-                        navigator.clipboard.writeText(url);
-                        setCopiedSlug(doc.slug);
-                        setTimeout(() => setCopiedSlug(null), 2000);
-                      }}
-                    >
-                      {copiedSlug === doc.slug ? (
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                          <polyline points="3.5 8.5 6.5 11.5 12.5 4.5" />
-                        </svg>
-                      ) : (
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M6 10.5L10 6.5" />
-                          <path d="M8.5 4.5L9.5 3.5a2.12 2.12 0 0 1 3 3L11.5 7.5" />
-                          <path d="M7.5 8.5L6.5 9.5a2.12 2.12 0 0 0 3 3l1-1" />
-                        </svg>
-                      )}
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+                    {copiedSlug === doc.slug ? "Copied" : "Copy private link"}
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
 
-        <section className="dashboard-section">
-          <h2>API Keys</h2>
-          <p className="dashboard-hint">
+        <section className="dash-section">
+          <h2>API keys</h2>
+          <p className="muted">
             {isWelcome
-              ? "Your default API key is ready. Copy it now — it won't be shown again."
-              : "Use account API keys to create and manage docs via the API."}
+              ? "Your first key is ready. Copy it now, because it can't be shown again."
+              : "For creating and managing docs from the CLI, a script or an agent."}
           </p>
           <AccountApiKeys />
         </section>
-      </div>
+
+        <section className="dash-section">
+          <h2>Account</h2>
+          <p className="muted">Signed in as {userEmail}</p>
+          <button type="button" className="text-btn" onClick={handleLogout}>
+            Sign out
+          </button>
+        </section>
+      </main>
     </>
   );
 }

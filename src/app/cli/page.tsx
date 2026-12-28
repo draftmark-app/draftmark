@@ -17,24 +17,21 @@ export default function CliPage() {
   return (
     <>
       <Nav />
+      <main>
 
-      <section className="agents-hero">
-        <div className="agents-hero-left">
-          <div className="tag">command line</div>
+      <section className="page-hero">
+        <div>
           <h1>
             Share markdown.
             <br />
             Collect feedback.
             <br />
-            Never leave the <em>shell</em>.
+            Never leave the <mark>shell</mark>.
           </h1>
           <p className="hero-desc">
-            The <code>dm</code> CLI wraps the full Draftmark API in a handful of
-            terminal commands. Pipe a file in, get a share link back, poll for
-            comments as JSON, push a revision, and close the review — all
-            scriptable, all without a browser. Using a coding agent? The{" "}
-            <Link href="/skill">Claude Code skill</Link> drives these same
-            commands for you.
+            Send a file and get a link back. Read the notes as JSON, push a revision and close the review, all from <code>dm</code>. Using a coding agent? The{" "}
+            <Link href="/skill">Claude Code skill</Link> runs the same commands
+            for you.
           </p>
           <div className="hero-actions">
             <a
@@ -43,15 +40,15 @@ export default function CliPage() {
               rel="noopener noreferrer"
               className="btn-primary"
             >
-              view on npm
+              View on npm
             </a>
             <Link href="/docs" className="btn-ghost">
-              read the API docs &rarr;
+              Read the API docs
             </Link>
           </div>
         </div>
-        <div className="agents-hero-right">
-          <div className="code-block">
+        <div>
+          <div className="code">
             <span className="code-comment"># install globally</span>
             <br />
             <span className="code-method">$</span>{" "}
@@ -62,14 +59,14 @@ export default function CliPage() {
             <br />
             <span className="code-method">$</span> dm login --api-key acct_xxxx
             <br />
-            <span className="code-string">&#10003; Credentials saved</span>
+            <span className="code-ok">&#10003; Credentials saved</span>
             <br />
             <br />
             <span className="code-comment"># publish (stdin works too: cat plan.md | dm create -)</span>
             <br />
             <span className="code-method">$</span> dm create plan.md --agent
             <br />
-            <span className="code-string">&#10003; Document created</span>
+            <span className="code-ok">&#10003; Document created</span>
             <br />
             <span className="code-key">URL:</span>{" "}
             <span className="code-url">draftmark.app/share/a1b2c3d4</span>
@@ -83,11 +80,10 @@ export default function CliPage() {
       </section>
 
       {/* THE FLOW */}
-      <section className="agents-section">
-        <div className="agents-section-label">{"// the flow"}</div>
-        <div className="agents-steps">
-          <div className="agents-step">
-            <div className="step-num">00</div>
+      <section className="section">
+        <h2 className="section-title">The flow</h2>
+        <div className="steps">
+          <div>
             <h3>Install &amp; log in</h3>
             <p>
               One npm install gives you the <code>dm</code> binary. Grab an
@@ -95,7 +91,7 @@ export default function CliPage() {
               stores it in <code>~/.config/draftmark/config.json</code> — so
               every command is authenticated without exporting anything.
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-method">$</span>{" "}
               <span className="code-url">npm install -g draftmark</span>
               <br />
@@ -108,8 +104,7 @@ export default function CliPage() {
             </div>
           </div>
 
-          <div className="agents-step">
-            <div className="step-num">01</div>
+          <div>
             <h3>Create a doc</h3>
             <p>
               Point <code>dm create</code> at a file, or pipe markdown in with{" "}
@@ -117,7 +112,7 @@ export default function CliPage() {
               <code>--meta</code> to attach JSON, or review settings like{" "}
               <code>--expected-reviews</code>.
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-method">$</span> dm create plan.md --agent
               <br />
               <span className="code-comment"># stdin</span>
@@ -125,22 +120,21 @@ export default function CliPage() {
               <span className="code-method">$</span> cat plan.md | dm create -
               <br />
               <br />
-              <span className="code-string">&#10003; Document created</span>
+              <span className="code-ok">&#10003; Document created</span>
               <br />
               <span className="code-key">URL:</span>{" "}
               <span className="code-url">draftmark.app/share/a1b2c3d4</span>
             </div>
           </div>
 
-          <div className="agents-step">
-            <div className="step-num">02</div>
+          <div>
             <h3>Share the link</h3>
             <p>
               <code>dm create</code> writes a <code>.draftmark.json</code> in the
               working directory so the next command — and the next session —
               knows which doc to target. Drop the URL in Slack or a PR comment.
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-comment"># .draftmark.json (gitignored)</span>
               <br />
               {"{"}
@@ -155,8 +149,7 @@ export default function CliPage() {
             </div>
           </div>
 
-          <div className="agents-step">
-            <div className="step-num">03</div>
+          <div>
             <h3>Collect feedback</h3>
             <p>
               Reviewers comment in the browser, or straight from the terminal
@@ -164,7 +157,7 @@ export default function CliPage() {
               <code>dm review</code>. Poll new comments with{" "}
               <code>dm comments --since</code> and choose your format.
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-method">$</span> dm comments --since 2026-07-01
               <br />
               <span className="code-method">$</span> dm comments --format minimal
@@ -175,8 +168,7 @@ export default function CliPage() {
             </div>
           </div>
 
-          <div className="agents-step">
-            <div className="step-num">04</div>
+          <div>
             <h3>Iterate &amp; close</h3>
             <p>
               Pipe comments as JSON into your own tooling, push a revised file
@@ -184,7 +176,7 @@ export default function CliPage() {
               review is done. Every command exits with a meaningful code for
               scripting.
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-method">$</span> dm comments --json | jq
               <br />
               <span className="code-method">$</span> dm update revised.md
@@ -201,11 +193,10 @@ export default function CliPage() {
       </section>
 
       {/* BUILT FOR THE TERMINAL */}
-      <section className="agents-section">
-        <div className="agents-section-label">{"// built for the terminal"}</div>
-        <div className="features-grid">
-          <div className="feature">
-            <div className="feature-icon">[|]</div>
+      <section className="section">
+        <h2 className="section-title">Built for the terminal</h2>
+        <div className="points">
+          <div>
             <h3>stdin &amp; pipes</h3>
             <p>
               <code>dm create -</code> reads markdown from stdin, so you can{" "}
@@ -213,8 +204,7 @@ export default function CliPage() {
               output straight into a doc. <code>dm raw</code> pipes it back out.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[json]</div>
+          <div>
             <h3>JSON output</h3>
             <p>
               <code>--format json</code> (or <code>table</code> /{" "}
@@ -222,8 +212,7 @@ export default function CliPage() {
               into <code>jq</code> or your agent&apos;s context — no scraping.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#9889;]</div>
+          <div>
             <h3>Agent badge</h3>
             <p>
               <code>--agent</code> marks a doc as agent-authored at create time.
@@ -232,8 +221,7 @@ export default function CliPage() {
               <code>[agent]</code> badge.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[0-4]</div>
+          <div>
             <h3>Scriptable exit codes</h3>
             <p>
               <code>0</code> ok, <code>1</code> error, <code>2</code> auth,{" "}
@@ -241,8 +229,7 @@ export default function CliPage() {
               errors too — branch on results in CI or a shell script.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[cfg]</div>
+          <div>
             <h3>Layered config</h3>
             <p>
               Resolves credentials in order: CLI flags &rarr; env vars (
@@ -251,8 +238,7 @@ export default function CliPage() {
               overrides.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[+]</div>
+          <div>
             <h3>Rich metadata</h3>
             <p>
               <code>--meta &apos;&#123;...&#125;&apos;</code> attaches arbitrary
@@ -261,8 +247,7 @@ export default function CliPage() {
               time.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[-q]</div>
+          <div>
             <h3>Quiet mode</h3>
             <p>
               <code>-q</code> silences everything but the essentials — clean
@@ -270,8 +255,7 @@ export default function CliPage() {
               comments by date for incremental polling.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[url]</div>
+          <div>
             <h3>Self-host ready</h3>
             <p>
               <code>--base-url</code> points the CLI at any Draftmark instance.
@@ -283,12 +267,12 @@ export default function CliPage() {
       </section>
 
       {/* EXAMPLE SESSION */}
-      <section className="agents-section">
-        <div className="agents-section-label">{"// example: full loop"}</div>
-        <div className="agents-example">
-          <div className="agents-example-step">
-            <div className="agents-example-label">setup (once)</div>
-            <div className="agents-code">
+      <section className="section">
+        <h2 className="section-title">Example: the full loop</h2>
+        <div className="example">
+          <div>
+            <h3>Setup (once)</h3>
+            <div className="code">
               <span className="code-method">$</span> npm install -g draftmark
               <br />
               <span className="code-method">$</span> dm login --api-key acct_xxxx
@@ -298,12 +282,10 @@ export default function CliPage() {
               </span>
             </div>
           </div>
-          <div className="agents-example-divider">
-            <span>agent or human writes plan.md</span>
-          </div>
-          <div className="agents-example-step">
-            <div className="agents-example-label">publish</div>
-            <div className="agents-code">
+          <p className="aside">Agent or human writes plan.md</p>
+          <div>
+            <h3>Publish</h3>
+            <div className="code">
               <span className="code-method">$</span> dm create plan.md --agent
               --expected-reviews 2
               <br />
@@ -312,12 +294,10 @@ export default function CliPage() {
               </span>
             </div>
           </div>
-          <div className="agents-example-divider">
-            <span>team reviews at draftmark.app/share/a1b2c3d4</span>
-          </div>
-          <div className="agents-example-step">
-            <div className="agents-example-label">iterate</div>
-            <div className="agents-code">
+          <p className="aside">Team reviews at draftmark.app/share/a1b2c3d4</p>
+          <div>
+            <h3>Iterate</h3>
+            <div className="code">
               <span className="code-method">$</span> dm status
               <br />
               <span className="code-comment"># review_complete: true</span>
@@ -333,26 +313,27 @@ export default function CliPage() {
       </section>
 
       {/* CTA */}
-      <section className="agents-cta">
+      <section className="closing">
         <h2>
           Markdown review,
           <br />
-          <em>one command away.</em>
+          <mark>one command away.</mark>
         </h2>
-        <div className="hero-actions" style={{ justifyContent: "center" }}>
+        <div className="hero-actions">
           <a
             href="https://www.npmjs.com/package/draftmark"
             target="_blank"
             rel="noopener noreferrer"
             className="btn-primary"
           >
-            npm install -g draftmark
+            Install from npm
           </a>
           <Link href="/skill" className="btn-ghost">
-            get the Claude Code skill &rarr;
+            Get the Claude Code skill
           </Link>
         </div>
       </section>
+      </main>
 
       <SiteFooter />
     </>

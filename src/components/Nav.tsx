@@ -2,69 +2,56 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 
-type NavLink = { href: string; label: string; anchor?: boolean; external?: boolean };
-
-export default function Nav({ links }: { links?: NavLink[] }) {
-  const defaultLinks: NavLink[] = [
-    { href: "/explore", label: "explore" },
-    { href: "/cli", label: "cli" },
-    { href: "/vscode", label: "vs code" },
-    { href: "/skill", label: "skill" },
-    { href: "/okf", label: "okf" },
-    { href: "/docs", label: "docs" },
-    { href: "/about", label: "about" },
-  ];
-
-  const navLinks = links ?? defaultLinks;
-  const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
+export default function Nav() {
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     fetch("/api/auth/me")
       .then((r) => r.json())
       .then((data) => setLoggedIn(!!data.user))
-      .catch(() => setLoggedIn(false));
+      .catch(() => {});
   }, []);
 
   return (
-    <nav>
-      <Link href="/" className="logo">
-        draft<span>mark</span>
-      </Link>
-      <ul>
-        {navLinks.map((link) => (
-          <li key={link.href}>
-            {link.external ? (
-              <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>
-            ) : link.anchor ? (
-              <a href={link.href}>{link.label}</a>
-            ) : (
-              <Link href={link.href}>{link.label}</Link>
-            )}
-          </li>
-        ))}
-      </ul>
-      <div className="nav-right">
-        <ThemeToggle />
-        {loggedIn === true ? (
-          <Link href="/dashboard" className="nav-cta">
-            dashboard
+    <nav className="nav" aria-label="Main">
+      <Logo />
+      <button
+        type="button"
+        className="nav-toggle"
+        aria-expanded={open}
+        aria-controls="nav-links"
+        onClick={() => setOpen(!open)}
+      >
+        {open ? "Close" : "Menu"}
+      </button>
+      <div className="nav-links" id="nav-links" data-open={open || undefined}>
+        <Link href="/docs">Docs</Link>
+        <Link href="/api-docs">API</Link>
+        <Link href="/cli">CLI</Link>
+        <Link href="/agents">Agents</Link>
+        <Link href="/explore">Explore</Link>
+        <div className="nav-account">
+          <ThemeToggle />
+          <a
+            href="https://github.com/draftmark-app/draftmark"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+          {loggedIn ? (
+            <Link href="/dashboard">Dashboard</Link>
+          ) : (
+            <Link href="/login">Sign in</Link>
+          )}
+          <Link href="/new" className="btn-primary">
+            Start a draft
           </Link>
-        ) : loggedIn === false ? (
-          <>
-            <Link href="/login" className="nav-link-muted">
-              sign in
-            </Link>
-            <Link href="/new" className="nav-cta">
-              start writing &rarr;
-            </Link>
-          </>
-        ) : (
-          <Link href="/new" className="nav-cta">
-            start writing &rarr;
-          </Link>
-        )}
+        </div>
       </div>
     </nav>
   );

@@ -14,13 +14,7 @@ export type CompareRow = {
   competitor: string;
 };
 
-export type VisualNode = {
-  icon: string;
-  label: string;
-  highlight?: "accent" | "blue" | "green";
-};
-
-export type WhyCard = { icon: string; title: string; body: ReactNode };
+export type WhyCard = { title: string; body: ReactNode };
 
 export type Comparison = {
   slug: string;
@@ -28,7 +22,6 @@ export type Comparison = {
   metaDescription: string;
   ogDescription: string;
   heroDesc: ReactNode;
-  heroVisual: VisualNode[];
   rows: CompareRow[];
   whyLabel: string;
   whyCards: WhyCard[];
@@ -50,12 +43,6 @@ const githubGist: Comparison = {
       inline comments, review tracking, and an API. That&apos;s Draftmark.
     </>
   ),
-  heroVisual: [
-    { icon: "✎", label: "Write markdown", highlight: "accent" },
-    { icon: "↗", label: "Share link" },
-    { icon: "💬", label: "Inline comments", highlight: "blue" },
-    { icon: "✓", label: "Feedback via API", highlight: "green" },
-  ],
   rows: [
     { feature: "Shareable markdown link", draftmark: "yes", competitor: "yes" },
     { feature: "Inline line-anchored comments", draftmark: "yes", competitor: "no" },
@@ -68,10 +55,9 @@ const githubGist: Comparison = {
     { feature: "Version history", draftmark: "yes", competitor: "yes (revisions)" },
     { feature: "Self-hostable (MIT)", draftmark: "yes", competitor: "no" },
   ],
-  whyLabel: "// why teams switch",
+  whyLabel: "Why teams switch",
   whyCards: [
     {
-      icon: "[#42]",
       title: "Comments where they belong",
       body: (
         <>
@@ -81,7 +67,6 @@ const githubGist: Comparison = {
       ),
     },
     {
-      icon: "[👤]",
       title: "No account for readers",
       body: (
         <>
@@ -91,7 +76,6 @@ const githubGist: Comparison = {
       ),
     },
     {
-      icon: "[api]",
       title: "Built for agents",
       body: (
         <>
@@ -102,7 +86,6 @@ const githubGist: Comparison = {
       ),
     },
     {
-      icon: "[✓]",
       title: "Review lifecycle",
       body: (
         <>
@@ -132,7 +115,7 @@ const githubGist: Comparison = {
     <>
       Sharing is easy.
       <br />
-      <em>Getting reviewed is the hard part.</em>
+      <mark>Getting reviewed is the hard part.</mark>
     </>
   ),
 };
@@ -152,12 +135,6 @@ const hackmd: Comparison = {
       tracking, and an API.
     </>
   ),
-  heroVisual: [
-    { icon: "✎", label: "Write markdown", highlight: "accent" },
-    { icon: "↗", label: "Share link" },
-    { icon: "💬", label: "Async review", highlight: "blue" },
-    { icon: "✓", label: "review_complete", highlight: "green" },
-  ],
   rows: [
     { feature: "Shareable markdown link", draftmark: "yes", competitor: "yes" },
     { feature: "Real-time collaborative editing", draftmark: "no", competitor: "yes" },
@@ -170,10 +147,9 @@ const hackmd: Comparison = {
     { feature: "Version history", draftmark: "yes", competitor: "yes" },
     { feature: "Self-hostable", draftmark: "yes (MIT)", competitor: "yes (CodiMD)" },
   ],
-  whyLabel: "// pick the right tool",
+  whyLabel: "Pick the right tool",
   whyCards: [
     {
-      icon: "[✎]",
       title: "Choose HackMD when…",
       body: (
         <>
@@ -184,7 +160,6 @@ const hackmd: Comparison = {
       ),
     },
     {
-      icon: "[✓]",
       title: "Choose Draftmark when…",
       body: (
         <>
@@ -195,7 +170,6 @@ const hackmd: Comparison = {
       ),
     },
     {
-      icon: "[api]",
       title: "Built for agents",
       body: (
         <>
@@ -206,7 +180,6 @@ const hackmd: Comparison = {
       ),
     },
     {
-      icon: "[👤]",
       title: "No account for readers",
       body: (
         <>
@@ -234,7 +207,7 @@ const hackmd: Comparison = {
     <>
       Co-writing is solved.
       <br />
-      <em>Getting reviewed isn&apos;t.</em>
+      <mark>Getting reviewed isn&apos;t.</mark>
     </>
   ),
 };
@@ -253,12 +226,6 @@ const stackedit: Comparison = {
       comments, review tracking, and an API for humans and AI agents.
     </>
   ),
-  heroVisual: [
-    { icon: "✎", label: "Write markdown", highlight: "accent" },
-    { icon: "↗", label: "Share link" },
-    { icon: "💬", label: "Inline comments", highlight: "blue" },
-    { icon: "✓", label: "Feedback via API", highlight: "green" },
-  ],
   rows: [
     { feature: "In-browser markdown editor", draftmark: "yes", competitor: "yes" },
     { feature: "Hosted shareable link", draftmark: "yes", competitor: "Publish/export only" },
@@ -271,10 +238,9 @@ const stackedit: Comparison = {
     { feature: "Version history", draftmark: "yes", competitor: "no" },
     { feature: "Self-hostable", draftmark: "yes (MIT)", competitor: "yes (open source)" },
   ],
-  whyLabel: "// pick the right tool",
+  whyLabel: "Pick the right tool",
   whyCards: [
     {
-      icon: "[✎]",
       title: "Choose StackEdit when…",
       body: (
         <>
@@ -284,7 +250,6 @@ const stackedit: Comparison = {
       ),
     },
     {
-      icon: "[#42]",
       title: "Choose Draftmark when…",
       body: (
         <>
@@ -294,7 +259,6 @@ const stackedit: Comparison = {
       ),
     },
     {
-      icon: "[api]",
       title: "Built for agents",
       body: (
         <>
@@ -305,7 +269,6 @@ const stackedit: Comparison = {
       ),
     },
     {
-      icon: "[👤]",
       title: "No account for readers",
       body: (
         <>
@@ -333,7 +296,7 @@ const stackedit: Comparison = {
     <>
       Writing is the easy part.
       <br />
-      <em>Getting reviewed is the hard part.</em>
+      <mark>Getting reviewed is the hard part.</mark>
     </>
   ),
 };

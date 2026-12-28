@@ -7,9 +7,7 @@ export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
   return renderOgImage({
-    eyebrow: "// writing workflow",
     title: ["Write the draft.", "Get honest feedback."],
-    subtitle: "Write the draft. Get honest feedback. Publish with confidence.",
-    pills: ["inline comments", "reactions", "clean links", "no account"],
+    subtitle: "Share a draft as a link and get notes on the exact sentence.",
   });
 }

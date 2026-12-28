@@ -1,198 +1,119 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
-import { useToast } from "./Toast";
+import { useEffect, useRef, useState } from "react";
+import InlineCommentForm from "./InlineCommentForm";
+import type { NoteContext } from "./NoteThread";
 
-type Props = {
-  containerRef: React.RefObject<HTMLElement | null>;
-  slug: string;
-  reviewerName: string;
-  setReviewerName: (name: string) => void;
-  persistReviewerName: (name: string) => void;
-  onCommentPosted: () => void;
-  authToken?: string;
+type Selected = {
+  text: string;
+  range: Range;
+  top: number;
+  bottom: number;
+  left: number;
 };
 
+const FORM_WIDTH = 320;
+
+/** Select any text in the document to leave a note on it. */
 export default function SelectionCommentPopover({
   containerRef,
-  slug,
-  reviewerName,
-  setReviewerName,
-  persistReviewerName,
-  onCommentPosted,
-  authToken,
-}: Props) {
-  const [selectedText, setSelectedText] = useState("");
-  const [showButton, setShowButton] = useState(false);
-  const [showForm, setShowForm] = useState(false);
-  const [buttonPos, setButtonPos] = useState({ top: 0, left: 0 });
-  const [body, setBody] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  context,
+}: {
+  containerRef: React.RefObject<HTMLElement | null>;
+  context: NoteContext;
+}) {
+  const [selected, setSelected] = useState<Selected | null>(null);
+  const [writing, setWriting] = useState(false);
   const formRef = useRef<HTMLDivElement>(null);
-  const { showToast } = useToast();
-
-  const handleMouseUp = useCallback(() => {
-    const selection = window.getSelection();
-    if (!selection || selection.isCollapsed || !containerRef.current) {
-      // Don't dismiss if form is open
-      if (!showForm) {
-        setShowButton(false);
-        setSelectedText("");
-      }
-      return;
-    }
-
-    const text = selection.toString().trim();
-    if (!text) {
-      if (!showForm) {
-        setShowButton(false);
-        setSelectedText("");
-      }
-      return;
-    }
-
-    // Check that selection is within our container
-    const range = selection.getRangeAt(0);
-    if (!containerRef.current.contains(range.commonAncestorContainer)) {
-      return;
-    }
-
-    const rect = range.getBoundingClientRect();
-    const containerRect = containerRef.current.getBoundingClientRect();
-
-    setSelectedText(text);
-    setButtonPos({
-      top: rect.top - containerRect.top - 40,
-      left: rect.left - containerRect.left + rect.width / 2,
-    });
-    setShowButton(true);
-  }, [containerRef, showForm]);
 
   useEffect(() => {
+    if (writing) return;
+    function handleMouseUp() {
+      const container = containerRef.current;
+      const selection = window.getSelection();
+      const text = selection?.toString().trim();
+      if (!container || !selection || selection.isCollapsed || !text) {
+        setSelected(null);
+        return;
+      }
+      const range = selection.getRangeAt(0);
+      const inside = range.commonAncestorContainer;
+      const element = inside instanceof Element ? inside : inside.parentElement;
+      if (!container.contains(inside) || element?.closest(".note, .note-form")) {
+        return;
+      }
+      const rect = range.getBoundingClientRect();
+      const box = container.getBoundingClientRect();
+      setSelected({
+        text,
+        range: range.cloneRange(),
+        top: rect.top - box.top,
+        bottom: rect.bottom - box.top,
+        left: Math.min(
+          Math.max(0, rect.left - box.left + rect.width / 2),
+          box.width
+        ),
+      });
+    }
     document.addEventListener("mouseup", handleMouseUp);
     return () => document.removeEventListener("mouseup", handleMouseUp);
-  }, [handleMouseUp]);
+  }, [containerRef, writing]);
 
-  // Close popover when clicking outside
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (
-        formRef.current &&
-        !formRef.current.contains(e.target as Node)
-      ) {
-        setShowForm(false);
-        setShowButton(false);
-        setSelectedText("");
-        setBody("");
-      }
-    }
-    if (showForm) {
-      document.addEventListener("mousedown", handleClickOutside);
-      return () => document.removeEventListener("mousedown", handleClickOutside);
-    }
-  }, [showForm]);
-
-  function handleCommentClick() {
-    setShowButton(false);
-    setShowForm(true);
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!body.trim() || !selectedText) return;
-
-    setSubmitting(true);
-    const tokenParam = authToken ? `?token=${encodeURIComponent(authToken)}` : "";
-    const res = await fetch(`/api/v1/docs/${slug}/comments${tokenParam}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        body: body.trim(),
-        author: reviewerName.trim() || undefined,
-        anchor_type: "selection",
-        anchor_text: selectedText,
-      }),
-    });
-
-    if (res.ok) {
-      setBody("");
-      persistReviewerName(reviewerName);
-      setShowForm(false);
-      setSelectedText("");
-      window.getSelection()?.removeAllRanges();
-      onCommentPosted();
-      showToast("comment posted");
-    }
-    setSubmitting(false);
-  }
-
-  function handleCancel() {
-    setShowForm(false);
-    setShowButton(false);
-    setSelectedText("");
-    setBody("");
+  function close() {
+    setWriting(false);
+    setSelected(null);
     window.getSelection()?.removeAllRanges();
   }
 
-  if (!showButton && !showForm) return null;
+  useEffect(() => {
+    if (!writing) return;
+    function handleMouseDown(e: MouseEvent) {
+      if (!formRef.current?.contains(e.target as Node)) close();
+    }
+    document.addEventListener("mousedown", handleMouseDown);
+    return () => document.removeEventListener("mousedown", handleMouseDown);
+  }, [writing]);
+
+  // The browser drops the selection once the form has focus; keep the passage
+  // marked while the note is being written.
+  useEffect(() => {
+    if (!writing || !selected) return;
+    globalThis.CSS?.highlights?.set("note-draft", new Highlight(selected.range));
+    return () => {
+      globalThis.CSS?.highlights?.delete("note-draft");
+    };
+  }, [writing, selected]);
+
+  if (!selected) return null;
+
+  if (!writing) {
+    return (
+      <button
+        type="button"
+        className="selection-btn"
+        style={{ top: selected.top - 42, left: selected.left }}
+        onClick={() => setWriting(true)}
+      >
+        Add a note
+      </button>
+    );
+  }
 
   return (
-    <>
-      {showButton && !showForm && (
-        <button
-          className="selection-comment-btn"
-          style={{ top: buttonPos.top, left: buttonPos.left }}
-          onClick={handleCommentClick}
-          type="button"
-        >
-          comment
-        </button>
-      )}
-
-      {showForm && (
-        <div
-          ref={formRef}
-          className="selection-comment-form"
-          style={{ top: buttonPos.top + 44, left: Math.max(0, buttonPos.left - 140) }}
-        >
-          <div className="selection-comment-quote">
-            &ldquo;{selectedText.length > 80 ? selectedText.slice(0, 80) + "..." : selectedText}&rdquo;
-          </div>
-          <form onSubmit={handleSubmit}>
-            <input
-              type="text"
-              value={reviewerName}
-              onChange={(e) => setReviewerName(e.target.value)}
-              placeholder="name (optional)"
-              className="comment-author-input"
-            />
-            <textarea
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              placeholder="leave a comment..."
-              className="comment-textarea"
-              rows={2}
-              autoFocus
-            />
-            <div className="selection-comment-actions">
-              <button
-                type="button"
-                className="selection-comment-cancel"
-                onClick={handleCancel}
-              >
-                cancel
-              </button>
-              <button
-                type="submit"
-                className="btn-primary comment-submit"
-                disabled={submitting || !body.trim()}
-              >
-                {submitting ? "posting..." : "post"}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-    </>
+    <div
+      ref={formRef}
+      className="selection-form"
+      style={{
+        top: selected.bottom + 8,
+        left: `clamp(0px, ${selected.left - FORM_WIDTH / 2}px, calc(100% - ${FORM_WIDTH}px))`,
+        width: FORM_WIDTH,
+      }}
+    >
+      <InlineCommentForm
+        anchor={{ anchor_type: "selection", anchor_text: selected.text }}
+        context={context}
+        onDone={close}
+      />
+    </div>
   );
 }
