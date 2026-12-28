@@ -4,9 +4,13 @@ import { sendNewDocsReport } from "@/lib/new-docs-report";
 import { prisma } from "@/lib/prisma";
 import { generateSlug } from "@/lib/slug";
 
-const sent = vi.hoisted(() => [] as Email[]);
+const mail = vi.hoisted(() => ({ sent: [] as Email[], broken: false }));
+const { sent } = mail;
 vi.mock("@/lib/email-transport", () => ({
-  deliver: async (email: Email) => sent.push(email) > 0,
+  deliver: async (email: Email) => {
+    if (mail.broken) throw new Error("email is down");
+    return sent.push(email) > 0;
+  },
 }));
 
 async function publish(title: string, confirmedDaysAgo: number | null, visibility = "public") {
@@ -26,6 +30,7 @@ async function publish(title: string, confirmedDaysAgo: number | null, visibilit
 
 beforeEach(() => {
   sent.length = 0;
+  mail.broken = false;
 });
 
 describe("sendNewDocsReport", () => {
@@ -43,7 +48,7 @@ describe("sendNewDocsReport", () => {
     expect(sent).toHaveLength(1);
     const { to, subject, text, html } = sent[0];
     expect(to).toBe("me@example.com");
-    expect(subject).toContain("2 docs");
+    expect(subject).toContain("2 new docs");
     for (const body of [text, html]) {
       for (const { slug, email } of [waiting, listed]) {
         expect(body).toContain(`/share/${slug}`);
@@ -62,9 +67,38 @@ describe("sendNewDocsReport", () => {
     expect(sent[0].html).toContain("&lt;a href=");
   });
 
-  it("sends nothing in a week without new docs", async () => {
+  it("reports each doc once, and sends nothing when there is no new one", async () => {
     await publish("Old account", 30);
     await sendNewDocsReport("me@example.com");
     expect(sent).toEqual([]);
+
+    const first = await publish("First", 1);
+    await sendNewDocsReport("me@example.com");
+    await sendNewDocsReport("me@example.com");
+    expect(sent).toHaveLength(1);
+
+    const second = await publish("Second", 1);
+    await sendNewDocsReport("me@example.com");
+    expect(sent).toHaveLength(2);
+    expect(sent[1].text).toContain(second.slug);
+    expect(sent[1].text).not.toContain(first.slug);
+  });
+
+  it("reports a doc that was private until now", async () => {
+    const { slug } = await publish("Plan", 1, "private");
+    await sendNewDocsReport("me@example.com");
+    expect(sent).toEqual([]);
+    await prisma.doc.update({ where: { slug }, data: { visibility: "public" } });
+    await sendNewDocsReport("me@example.com");
+    expect(sent[0].text).toContain(slug);
+  });
+
+  it("tries again the next day when the email can't be sent", async () => {
+    const { slug } = await publish("Plan", 1);
+    mail.broken = true;
+    await expect(sendNewDocsReport("me@example.com")).rejects.toThrow("email is down");
+    mail.broken = false;
+    await sendNewDocsReport("me@example.com");
+    expect(sent[0].text).toContain(slug);
   });
 });

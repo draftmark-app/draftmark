@@ -18,7 +18,7 @@ const worker: FetchHandler & { scheduled(): Promise<void> } = {
     (await serveMissingStaticFile(request, env)) ??
     withRequestPrisma(() => handler.fetch(request, env, ctx)),
 
-  // Weekly, and only when moderationEmail is set (see cloudflare.config.ts).
+  // Daily, and only when moderationEmail is set (see cloudflare.config.ts).
   scheduled: async () => {
     const to = process.env.MODERATION_EMAIL;
     if (to) await withRequestPrisma(() => sendNewDocsReport(to));

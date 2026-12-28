@@ -133,11 +133,7 @@ export async function sendReplyNotificationEmail(
 
 export async function sendNewDocsEmail(
   email: string,
-  { docs, total }: {
-    docs: { title: string; url: string; author: string; listedFrom: Date }[];
-    /** More than `docs` holds when there are too many to list. */
-    total: number;
-  }
+  docs: { title: string; url: string; author: string; listedFrom: Date }[]
 ): Promise<void> {
   const items = docs.map(({ title, url, author, listedFrom }) => ({
     title: title.length > 120 ? `${title.slice(0, 120)}…` : title,
@@ -148,14 +144,13 @@ export async function sendNewDocsEmail(
         : `on Explore from ${listedFrom.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}`
     }`,
   }));
-  const more = total > docs.length ? `And ${total - docs.length} more.` : "";
   await sendEmail(
     email,
     sender("notifications"),
-    `${count(total, "doc")} from new accounts on Draftmark`,
+    `${count(docs.length, "new doc")} from new accounts on Draftmark`,
     `
         <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto; padding: 40px 20px;">
-          <h2 style="margin-bottom: 12px;">${count(total, "doc")} from new accounts</h2>
+          <h2 style="margin-bottom: 12px;">${count(docs.length, "new doc")} from new accounts</h2>
           <p style="color: #333; margin-bottom: 24px;">
             Look for spam. Docs reach Explore and search engines a week after
             their account confirms its email.
@@ -168,14 +163,11 @@ export async function sendNewDocsEmail(
           </p>`
             )
             .join("\n          ")}
-          ${more && `<p style="color: #333;">${more}</p>`}
         </div>
       `,
     {
       label: "New Docs",
-      detail: [...items.map(({ title, url, details }) => `${title}\n${url}\n${details}`), more]
-        .filter(Boolean)
-        .join("\n\n"),
+      detail: items.map(({ title, url, details }) => `${title}\n${url}\n${details}`).join("\n\n"),
     }
   );
 }
