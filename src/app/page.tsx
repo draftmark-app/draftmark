@@ -66,7 +66,7 @@ const CAPABILITIES: [name: string, detail: React.ReactNode][] = [
   ],
   [
     "Public or private",
-    "Anyone can read and comment on a public doc without an account. Private docs open only with their link.",
+    "Anyone can read and comment on a public doc without an account, though links to other websites need one. Private docs open only with their link.",
   ],
   [
     "People and agents, told apart",

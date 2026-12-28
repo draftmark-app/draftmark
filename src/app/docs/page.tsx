@@ -148,7 +148,7 @@ export default function DocsPage() {
           <p>
             To keep spam out, only accounts with a verified email can publish
             links to other websites. This applies to creating, editing and
-            importing docs. Without an account the API answers <code>401</code>,
+            importing docs, and to comments on public docs. Without an account the API answers <code>401</code>,
             and with an unverified one <code>403</code>. The link it
             stopped at is in <code>blocked_link</code>.
           </p>
@@ -288,7 +288,8 @@ export default function DocsPage() {
             <code>409</code> if the document is no longer accepting feedback.
             Comments are automatically tagged with the current document version.
             Set <code>author_type: &quot;agent&quot;</code> to display an agent
-            badge next to the comment.
+            badge next to the comment. On public docs,{" "}
+            <a href="#links">links to other websites</a> need an account.
           </p>
           <div className="code">
             {`// Line comment

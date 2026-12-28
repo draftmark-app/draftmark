@@ -27,20 +27,21 @@ async function createAccount(confirmed: boolean) {
 }
 
 /** Straight to the database, like the docs from before this rule. */
-async function createDoc(content: string, userId?: string) {
+async function createDoc(content: string, userId?: string, visibility = "public") {
   const magicToken = generateMagicToken();
+  const apiKey = generateApiKey();
   const slug = generateSlug();
   await prisma.doc.create({
     data: {
       slug,
       content,
-      visibility: "public",
+      visibility,
       magicToken: hashToken(magicToken),
-      apiKey: hashToken(generateApiKey()),
+      apiKey: hashToken(apiKey),
       userId,
     },
   });
-  return { slug, auth: { "X-Magic-Token": magicToken } };
+  return { slug, auth: { "X-Magic-Token": magicToken }, reviewer: { Authorization: `Bearer ${apiKey}` } };
 }
 
 describe("Links to other websites", () => {
@@ -115,6 +116,53 @@ describe("Links to other websites", () => {
 
     const { auth } = await createAccount(true);
     expect((await send("POST", "/api/v1/collections?format=okf", bundle, auth)).status).toBe(201);
+  });
+});
+
+describe("Links to other websites in comments", () => {
+  const LINK = "Compare with https://acme.io/plan";
+
+  it("need a confirmed account on a public doc, replies included", async () => {
+    const { slug } = await createDoc("# Plan");
+    const path = `/api/v1/docs/${slug}/comments`;
+    const parent = await (await send("POST", path, { body: "Looks good" })).json();
+
+    for (const extra of [{}, { parent_id: parent.id }, { author_type: "agent" }]) {
+      const res = await send("POST", path, { body: LINK, ...extra });
+      expect(res.status).toBe(401);
+      expect((await res.json()).blocked_link).toBe("https://acme.io/plan");
+    }
+    const unconfirmed = await createAccount(false);
+    expect((await send("POST", path, { body: LINK }, unconfirmed.auth)).status).toBe(403);
+    expect(await prisma.comment.count()).toBe(1);
+
+    const confirmed = await createAccount(true);
+    expect((await send("POST", path, { body: LINK }, confirmed.auth)).status).toBe(201);
+  });
+
+  it("are fine inside code without an account", async () => {
+    const { slug } = await createDoc("# Plan");
+    const res = await send("POST", `/api/v1/docs/${slug}/comments`, { body: "Use `https://api.acme.io`" });
+    expect(res.status).toBe(201);
+  });
+
+  it("stop a whole batch, so none of it is posted", async () => {
+    const { slug } = await createDoc("# Plan");
+    const path = `/api/v1/docs/${slug}/comments/batch`;
+    const batch = { comments: [{ body: "Fine" }, { body: LINK }] };
+    expect((await send("POST", path, batch)).status).toBe(401);
+    expect(await prisma.comment.count()).toBe(0);
+
+    const { auth } = await createAccount(true);
+    expect((await send("POST", path, batch, auth)).status).toBe(201);
+  });
+
+  it("are open to invited reviewers of a private doc", async () => {
+    const { user } = await createAccount(true);
+    const { slug, reviewer } = await createDoc("# Plan", user.id, "private");
+    const path = `/api/v1/docs/${slug}/comments`;
+    expect((await send("POST", path, { body: LINK }, reviewer)).status).toBe(201);
+    expect((await send("POST", `${path}/batch`, { comments: [{ body: LINK }] }, reviewer)).status).toBe(201);
   });
 });
 

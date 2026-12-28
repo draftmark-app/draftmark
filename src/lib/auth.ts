@@ -324,8 +324,8 @@ export async function findDocWithReadAccess(
 }
 
 /**
- * Only accounts with a confirmed email can publish links to other websites:
- * anonymous docs were used for link spam. Returns null if `content` is fine, or
+ * Only accounts with a confirmed email can publish links to other websites, in
+ * docs or in comments on public docs: anonymous docs were used for link spam. Returns null if `content` is fine, or
  * the response to send if not. Links already in `previous` are left alone, so
  * older docs can still be edited.
  */

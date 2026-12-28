@@ -27,7 +27,7 @@ Think GitHub Gist, but built for the review loop — and for agents. Anyone (or 
 3. **Collect feedback** — comments (inline or general), reactions, reviews
 4. **Consume feedback** — read via UI or pull via API
 
-Auth is handled via magic tokens (for owners) and API keys (for programmatic access). You only need an account for private docs and for docs that link to other websites, which keeps link spam out.
+Auth is handled via magic tokens (for owners) and API keys (for programmatic access). You only need an account for private docs and to post links to other websites, which keeps link spam out.
 
 ## Features
 

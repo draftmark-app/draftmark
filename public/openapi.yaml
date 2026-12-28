@@ -21,7 +21,8 @@ info:
     ## Links to other websites
 
     To keep spam out, creating, editing or importing a doc that links to other websites needs an
-    account with a verified email. Without an account the API answers `401`; with an unverified one, `403`.
+    account with a verified email. So does posting such a link in a comment on a public doc.
+    Without an account the API answers `401`; with an unverified one, `403`.
     The link it stopped at is in `blocked_link`.
 
     Always allowed: links inside code, images, links to Draftmark, and local or placeholder addresses
@@ -254,11 +255,12 @@ paths:
     post:
       operationId: createComment
       summary: Add a comment
-      description: Returns 409 if the document is not accepting feedback (closed or expired).
+      description: Returns 409 if the document is not accepting feedback (closed or expired). On public docs, links to other websites need an account with a verified email.
       tags: [Comments]
       security:
         - {}
         - BearerApiKey: []
+        - BearerAccountKey: []
       requestBody:
         required: true
         content:
@@ -274,6 +276,10 @@ paths:
                 $ref: "#/components/schemas/Comment"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -356,11 +362,12 @@ paths:
     post:
       operationId: batchCreateComments
       summary: Batch create comments
-      description: Create up to 50 comments in a single request. Returns 409 if the document is not accepting feedback.
+      description: Create up to 50 comments in a single request. Returns 409 if the document is not accepting feedback. On public docs, links to other websites need an account with a verified email.
       tags: [Comments]
       security:
         - {}
         - BearerApiKey: []
+        - BearerAccountKey: []
       requestBody:
         required: true
         content:
@@ -391,6 +398,10 @@ paths:
                       $ref: "#/components/schemas/Comment"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -985,7 +996,7 @@ components:
           type: string
         blocked_link:
           type: string
-          description: Only when the doc was refused for linking to another website. The first such link, shortened if long.
+          description: Only when the text was refused for linking to another website. The first such link, shortened if long.
 
     DeleteResponse:
       type: object

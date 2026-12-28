@@ -31,9 +31,14 @@ type NewComment = {
   notify_email?: string;
 };
 
-type PostResult =
-  | { ok: true; notifyPending: boolean }
-  | { ok: false; error: string };
+export type PostFailure = {
+  ok: false;
+  error: string;
+  /** The link that needs an account, if that is why. */
+  blockedLink?: string;
+};
+
+type PostResult = { ok: true; notifyPending: boolean } | PostFailure;
 
 export type CommentsApi = {
   threads: Thread[];
@@ -85,7 +90,11 @@ export function useComments(slug: string, authToken?: string): CommentsApi {
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) {
-        return { ok: false, error: data?.error || "Could not post the note" };
+        return {
+          ok: false,
+          error: data?.error || "Could not post the note",
+          blockedLink: res.status === 401 ? data?.blocked_link : undefined,
+        };
       }
       await refresh();
       return { ok: true, notifyPending: !!data?.notify_pending };
