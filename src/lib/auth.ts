@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { hashToken, safeCompare } from "./tokens";
 import { prisma } from "./prisma";
 import { getSessionFromRequest } from "./session";
@@ -119,10 +119,12 @@ export async function getAuthenticatedUser(
       },
     });
     if (accountKey) {
-      // Update last used timestamp (fire-and-forget)
-      prisma.accountApiKey
-        .update({ where: { id: accountKey.id }, data: { lastUsedAt: new Date() } })
-        .catch(() => {});
+      // Best-effort last-used timestamp, once the response is sent.
+      after(() =>
+        prisma.accountApiKey
+          .update({ where: { id: accountKey.id }, data: { lastUsedAt: new Date() } })
+          .catch(() => {})
+      );
       return accountKey.user;
     }
   }

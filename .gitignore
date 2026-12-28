@@ -46,7 +46,13 @@ config/deploy.yml
 *.tsbuildinfo
 next-env.d.ts
 
-/src/generated/prisma
+/src/generated/
 
 # draftmark agent context
 .draftmark.json
+
+# Cloudflare Workers build
+/dist/
+.vinext/
+.cloudflare/
+.dev.vars*
