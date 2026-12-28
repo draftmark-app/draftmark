@@ -167,7 +167,7 @@ export default function Home() {
               </p>
               <pre className="code">
                 <span className="code-method">$</span> dm create plan.md{"\n"}
-                draftmark.app/share/9ah0lnMR
+                draftmark.app/share/abc123
               </pre>
             </div>
             <div>
@@ -226,14 +226,14 @@ export default function Home() {
             <span className="code-method">POST</span>{"   /api/v1/docs\n\n"}
             <span className="code-comment"># read the notes, or leave some</span>
             {"\n"}
-            <span className="code-method">GET</span>{"    /api/v1/docs/9ah0lnMR/comments\n"}
-            <span className="code-method">POST</span>{"   /api/v1/docs/9ah0lnMR/comments\n\n"}
+            <span className="code-method">GET</span>{"    /api/v1/docs/abc123/comments\n"}
+            <span className="code-method">POST</span>{"   /api/v1/docs/abc123/comments\n\n"}
             <span className="code-comment"># see who has finished</span>
             {"\n"}
-            <span className="code-method">GET</span>{"    /api/v1/docs/9ah0lnMR/reviews\n\n"}
+            <span className="code-method">GET</span>{"    /api/v1/docs/abc123/reviews\n\n"}
             <span className="code-comment"># push the next version</span>
             {"\n"}
-            <span className="code-method">PATCH</span>{"  /api/v1/docs/9ah0lnMR"}
+            <span className="code-method">PATCH</span>{"  /api/v1/docs/abc123"}
             </pre>
           </div>
         </section>

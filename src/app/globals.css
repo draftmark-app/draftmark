@@ -319,7 +319,7 @@ textarea.input { resize: vertical; }
   border-radius: var(--radius);
   font: 400 13.5px/1.65 var(--font-mono), monospace;
 }
-.page-hero .code { align-self: center; padding: 22px 24px; }
+.page-hero .code { padding: 22px 24px; }
 .code-comment { color: var(--muted); }
 .code-key { color: var(--muted); }
 .code-method { color: var(--pen); font-weight: 500; }

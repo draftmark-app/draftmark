@@ -25,6 +25,15 @@ function workersSeams(): Plugin {
 }
 
 export default defineConfig({
+  environments: {
+    client: {
+      build: {
+        // Gives scripts different names than releases before 2026-12-28, whose
+        // names some browsers remember as missing (#30).
+        rolldownOptions: { output: { hashCharacters: "base36" } },
+      },
+    },
+  },
   resolve: {
     alias: {
       "@/generated/prisma": path.resolve(import.meta.dirname, "src/generated/prisma-workerd"),
