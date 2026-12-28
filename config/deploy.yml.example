@@ -22,6 +22,7 @@ registry:
 env:
   clear:
     NEXT_PUBLIC_BASE_URL: https://your-domain.com
+    EMAIL_DOMAIN: your-domain.com
   secret:
     - DATABASE_URL
     - PLUNK_API_KEY

@@ -238,22 +238,25 @@ export async function PATCH(
     updateData.seoSlug = await generateSeoSlug(newTitle, slug);
   }
 
-  const doc = await prisma.doc.update({
-    where: { slug },
-    data: updateData,
-  });
-
-  // Create new version if content changed
-  if (content !== undefined) {
-    await prisma.docVersion.create({
-      data: {
-        docId: doc.id,
-        content,
-        versionNote: version_note || null,
-        versionNumber: nextVersion,
-      },
-    });
-  }
+  // New content and its version land together or not at all.
+  await prisma.$transaction([
+    prisma.doc.updateMany({ where: { id: ownerDoc!.id }, data: updateData }),
+    ...(content !== undefined
+      ? [
+          prisma.docVersion.createMany({
+            data: [
+              {
+                docId: ownerDoc!.id,
+                content,
+                versionNote: version_note || null,
+                versionNumber: nextVersion,
+              },
+            ],
+          }),
+        ]
+      : []),
+  ]);
+  const doc = await prisma.doc.findUniqueOrThrow({ where: { slug } });
 
   const patchResponse: Record<string, unknown> = {
     slug: doc.slug,

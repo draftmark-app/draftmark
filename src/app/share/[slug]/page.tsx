@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { cookies, headers } from "next/headers";
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { evaluateDocAccess } from "@/lib/auth";
@@ -71,11 +72,13 @@ export default async function DocPage({ params, searchParams }: Props) {
 
   const currentVersion = doc.versions[0]?.versionNumber ?? 1;
 
-  // Increment view count (fire and forget)
-  prisma.doc.update({
-    where: { slug },
-    data: { viewsCount: { increment: 1 } },
-  }).catch(() => {});
+  // Best-effort view count. `after` keeps it running once the response is sent;
+  // Workers cancels a bare promise at that point.
+  after(() =>
+    prisma.doc
+      .update({ where: { slug }, data: { viewsCount: { increment: 1 } } })
+      .catch(() => {})
+  );
 
   // Access is resolved by the same evaluator the API uses. The magic token
   // normally arrives via the httpOnly cookie set by the middleware token->cookie

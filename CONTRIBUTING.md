@@ -41,6 +41,21 @@ npm run test:watch
 
 Tests are split into unit tests (no DB) and integration tests (with DB). Integration tests run sequentially to avoid cleanup race conditions.
 
+The app also builds for Cloudflare Workers, with D1 instead of Postgres. CI runs the same integration tests there; to run them locally:
+
+```bash
+npm run test:server:workers        # Build and serve the Worker on port 3333
+npm run test:integration:workers   # In another terminal
+```
+
+You don't need a Cloudflare account for this. [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md#developing) explains what to watch for in code that runs on Workers.
+
+## Changing the database
+
+- `prisma/schema.prisma` is the only schema to edit. The D1 one is generated from it by `npm run d1:generate`.
+- Every schema change needs two migrations: `npx prisma migrate dev` for Postgres, and a new numbered SQL file in `prisma/d1/migrations` for D1 (SQLite).
+- Writes that must succeed or fail together go in `prisma.$transaction([...])` using only `createMany`, `updateMany` and `deleteMany`. D1 can't return rows in the middle of a transaction, so anything else throws there (see `src/lib/d1-adapter.ts`).
+
 ## Making changes
 
 1. Fork the repo and create a branch from `main`
@@ -65,6 +80,11 @@ src/app/                      — Next.js pages
 src/components/               — React components
 src/lib/                      — Shared utilities (auth, db, markdown)
 src/__tests__/                — Unit and integration tests
+prisma/d1/migrations/         — D1 migrations
+cloudflare/                   — Worker entry point and rate limiter
+cloudflare.config.ts          — Worker configuration
+scripts/                      — Deploy, data copy and code generation
+docs/CLOUDFLARE.md            — Running and developing on Cloudflare
 ```
 
 ## Code style
@@ -78,7 +98,7 @@ src/__tests__/                — Unit and integration tests
 
 Some features require external API keys (see `.env.example`):
 
-- **Plunk** — email notifications
+- **Plunk** — email notifications (the Cloudflare build uses Email Sending instead)
 
 This is optional. The app works without it — magic links are logged to the console instead of emailed.
 

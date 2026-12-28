@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { findDocWithReadAccess, checkAcceptingFeedback, getAuthenticatedUser } from "@/lib/auth";
 import { feedbackIdentity } from "@/lib/identity";
 import { enforceRateLimit, LIMITS } from "@/lib/ratelimit";
+import { findOrCreate } from "@/lib/find-or-create";
 
 type RouteContext = { params: Promise<{ slug: string }> };
 
@@ -41,7 +42,7 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
 
 export async function POST(request: NextRequest, { params }: RouteContext) {
   const { slug } = await params;
-  const limited = enforceRateLimit(request, LIMITS.react.bucket, LIMITS.react.limit, LIMITS.react.windowMs);
+  const limited = await enforceRateLimit(request, LIMITS.react.bucket, LIMITS.react.limit, LIMITS.react.windowMs);
   if (limited) return limited;
 
   const { doc, authorized } = await findDocWithReadAccess(slug, request);
@@ -81,22 +82,12 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
   const user = await getAuthenticatedUser(request);
   const identifier = user ? `acct:${user.id}` : feedbackIdentity(request);
 
-  // Upsert: if already exists, return existing (dedup)
-  const reaction = await prisma.reaction.upsert({
-    where: {
-      docId_emoji_identifier: {
-        docId: doc.id,
-        emoji: body.emoji,
-        identifier,
-      },
-    },
-    update: {},
-    create: {
-      docId: doc.id,
-      emoji: body.emoji,
-      identifier,
-    },
-  });
+  // If it already exists, return the existing one (dedup)
+  const key = { docId: doc.id, emoji: body.emoji as string, identifier };
+  const reaction = await findOrCreate(
+    () => prisma.reaction.findUnique({ where: { docId_emoji_identifier: key } }),
+    () => prisma.reaction.create({ data: key })
+  );
 
   return NextResponse.json(
     {

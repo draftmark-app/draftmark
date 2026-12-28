@@ -97,7 +97,7 @@ Two clean surfaces; they compose:
 
 v1 ships **A + B with directory + manifest**; tarball reading in the CLI is a small add (Node has `zlib`; a minimal tar *reader* mirrors the hand-rolled writer). Server never touches binaries.
 
-**Size limits** (mirror the batch-comments cap of 50): reject a manifest over e.g. **100 files** or some total-bytes ceiling, with a clear error. Silent truncation is forbidden.
+**Size limits** (mirror the batch-comments cap of 50): reject a manifest over **100 files** (400) or **10 MB** (413), with a clear error. Silent truncation is forbidden.
 
 ## 7. Ownership, auth, and visibility
 

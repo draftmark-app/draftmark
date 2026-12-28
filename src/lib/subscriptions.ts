@@ -1,6 +1,7 @@
 import { prisma } from "./prisma";
 import { generateSubscriptionToken, hashToken } from "./tokens";
 import { sendReplyConfirmationEmail, sendReplyNotificationEmail } from "./email";
+import { isUniqueViolation } from "./find-or-create";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -20,14 +21,6 @@ const PENDING_TTL_MS = 48 * 60 * 60 * 1000; // 48 hours
 
 function baseUrl(): string {
   return process.env.NEXT_PUBLIC_BASE_URL || "";
-}
-
-function isUniqueViolation(err: unknown): boolean {
-  return (
-    typeof err === "object" &&
-    err !== null &&
-    (err as { code?: string }).code === "P2002"
-  );
 }
 
 /**

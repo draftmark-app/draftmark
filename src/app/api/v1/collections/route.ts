@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -15,8 +16,12 @@ import { parseOkfImport, rewriteImportLinks } from "@/lib/okf-import";
 // Cap a single import so one request can't create an unbounded number of docs.
 const MAX_IMPORT_FILES = 100;
 
+// A Worker has 128 MB of memory and an import needs several times its own size;
+// 20 MB already fails there.
+const MAX_IMPORT_BYTES = 10_000_000; // 10 MB
+
 export async function POST(request: NextRequest) {
-  const limited = enforceRateLimit(request, LIMITS.createCollection.bucket, LIMITS.createCollection.limit, LIMITS.createCollection.windowMs);
+  const limited = await enforceRateLimit(request, LIMITS.createCollection.bucket, LIMITS.createCollection.limit, LIMITS.createCollection.windowMs);
   if (limited) return limited;
 
   const format =
@@ -67,7 +72,16 @@ export async function POST(request: NextRequest) {
  * are rewritten to the new docs' share URLs.
  */
 async function importOkfBundle(request: NextRequest) {
-  const body = await request.json().catch(() => null);
+  const tooLarge = () =>
+    NextResponse.json(
+      { error: `Bundle exceeds the ${MAX_IMPORT_BYTES}-byte import limit` },
+      { status: 413 }
+    );
+  if (Number(request.headers.get("content-length")) > MAX_IMPORT_BYTES) return tooLarge();
+  const raw = await request.arrayBuffer();
+  // Requests sent in chunks have no Content-Length.
+  if (raw.byteLength > MAX_IMPORT_BYTES) return tooLarge();
+  const body = await new Response(raw).json().catch(() => null);
   if (!body || !Array.isArray(body.files)) {
     return NextResponse.json(
       { error: "An OKF import requires a `files` array of { path, content }." },
@@ -116,6 +130,7 @@ async function importOkfBundle(request: NextRequest) {
   // to the final share URLs before anything is written.
   const prepared = plan.docs.map((d) => ({
     ...d,
+    id: randomUUID(),
     slug: generateSlug(),
     rawMagicToken: generateMagicToken(),
     rawApiKey: generateApiKey(),
@@ -132,38 +147,41 @@ async function importOkfBundle(request: NextRequest) {
   const colApiKey = generateApiKey();
 
   // One transaction so a partial import can't leave orphan docs.
-  await prisma.$transaction(async (tx) => {
-    const collection = await tx.collection.create({
-      data: {
-        slug: colSlug,
-        title: plan.collectionTitle,
-        magicToken: hashToken(colMagicToken),
-        apiKey: hashToken(colApiKey),
-        userId: user?.id ?? null,
-      },
-    });
-
-    for (let i = 0; i < prepared.length; i++) {
-      const d = prepared[i];
-      const doc = await tx.doc.create({
-        data: {
-          slug: d.slug,
-          title: d.title,
-          content: d.content,
-          visibility,
-          magicToken: hashToken(d.rawMagicToken),
-          apiKey: hashToken(d.rawApiKey),
-          shareToken: d.rawShareToken,
-          meta: Object.keys(d.meta).length ? (d.meta as Prisma.InputJsonValue) : undefined,
+  const collectionId = randomUUID();
+  await prisma.$transaction([
+    prisma.collection.createMany({
+      data: [
+        {
+          id: collectionId,
+          slug: colSlug,
+          title: plan.collectionTitle,
+          magicToken: hashToken(colMagicToken),
+          apiKey: hashToken(colApiKey),
           userId: user?.id ?? null,
-          versions: { create: { content: d.content, versionNumber: 1 } },
         },
-      });
-      await tx.collectionDoc.create({
-        data: { collectionId: collection.id, docId: doc.id, position: i, label: d.label },
-      });
-    }
-  });
+      ],
+    }),
+    prisma.doc.createMany({
+      data: prepared.map((d) => ({
+        id: d.id,
+        slug: d.slug,
+        title: d.title,
+        content: d.content,
+        visibility,
+        magicToken: hashToken(d.rawMagicToken),
+        apiKey: hashToken(d.rawApiKey),
+        shareToken: d.rawShareToken,
+        meta: Object.keys(d.meta).length ? (d.meta as Prisma.InputJsonValue) : Prisma.DbNull,
+        userId: user?.id ?? null,
+      })),
+    }),
+    prisma.docVersion.createMany({
+      data: prepared.map((d) => ({ docId: d.id, content: d.content, versionNumber: 1 })),
+    }),
+    prisma.collectionDoc.createMany({
+      data: prepared.map((d, i) => ({ collectionId, docId: d.id, position: i, label: d.label })),
+    }),
+  ]);
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || new URL(request.url).origin;
   return NextResponse.json(

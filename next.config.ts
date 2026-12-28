@@ -36,7 +36,9 @@ const CONTENT_SECURITY_POLICY = [
 const NOINDEX_HEADERS = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  // The Docker image needs the standalone server; vinext (the Workers build)
+  // fails looking for that Node output, so vite.config.ts sets this flag.
+  ...(process.env.CF_WORKERS_BUILD ? {} : { output: "standalone" as const }),
   async headers() {
     const headers = [...SECURITY_HEADERS];
     if (process.env.NODE_ENV === "production") {

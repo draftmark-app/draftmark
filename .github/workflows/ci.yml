@@ -78,3 +78,36 @@ jobs:
       - name: Show server log on failure
         if: failure()
         run: cat /tmp/next.log
+
+  integration-workers:
+    name: Integration tests (Cloudflare Workers, D1)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npx prisma generate
+
+      - name: Build and start the Worker
+        run: |
+          npm run test:server:workers > /tmp/worker.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -sf http://localhost:3333/api/v1/explore > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Worker failed to start"
+          cat /tmp/worker.log
+          exit 1
+
+      - run: npm run test:integration:workers
+
+      - name: Show Worker log on failure
+        if: failure()
+        run: cat /tmp/worker.log

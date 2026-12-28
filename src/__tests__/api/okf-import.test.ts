@@ -115,6 +115,12 @@ describe("POST /collections?format=okf (import)", () => {
     expect(res.status).toBe(400);
   });
 
+  it("rejects a bundle over the size cap", async () => {
+    const files = [{ path: "concepts/a.md", content: "x".repeat(10_000_001) }];
+    const res = await importBundle({ files });
+    expect(res.status).toBe(413);
+  });
+
   it("rejects a private import without authentication", async () => {
     const res = await importBundle({
       visibility: "private",

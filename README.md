@@ -67,11 +67,7 @@ npm run dev
 
 ### Environment
 
-Copy `.env.example` or create `.env`:
-
-```
-DATABASE_URL=postgres://draftmark:draftmark@localhost:5434/draftmark
-```
+Copy `.env.example` to `.env`. Its defaults work with the Docker database above.
 
 ## API
 
@@ -131,7 +127,7 @@ Import is the inverse: `POST /collections?format=okf` ingests a bundle manifest 
 ## Tech stack
 
 - [Next.js](https://nextjs.org) 16
-- [PostgreSQL](https://postgresql.org) via Docker
+- [PostgreSQL](https://postgresql.org) via Docker, or [Cloudflare D1](https://developers.cloudflare.com/d1/) on Workers
 - [Prisma](https://prisma.io) 7 with driver adapters
 - [react-markdown](https://github.com/remarkjs/react-markdown) + remark-gfm + rehype-highlight
 - [Mermaid](https://mermaid.js.org) for diagrams
@@ -144,14 +140,26 @@ npm test          # Run all tests
 npm run test:watch # Watch mode
 ```
 
-Tests use a separate database on port 5435 (configured in `docker-compose.yml`).
+Tests use a separate database on port 5435 (configured in `docker-compose.yml`). CI also runs them against the [Cloudflare Workers build](docs/CLOUDFLARE.md#developing).
 
 ## Deployment
+
+There are two ways to run your own Draftmark:
+
+| | Cloudflare | Your own server |
+|---|---|---|
+| Runs on | Workers, D1, Email Sending | Docker, Postgres, Plunk for email |
+| You need | A Workers Paid plan and a domain on Cloudflare | A server and a container registry |
+| Guide | **[docs/CLOUDFLARE.md](docs/CLOUDFLARE.md)** | Below |
+
+draftmark.app runs on Cloudflare.
+
+### Your own server
 
 Draftmark can be deployed with [Kamal](https://kamal-deploy.org) and Docker to any server.
 
 1. Copy `config/deploy.yml.example` to `config/deploy.yml` and fill in your server IP, domain, and registry credentials
-2. Set up Kamal secrets (database password, API keys)
+2. Set up Kamal secrets (database password, API keys). To send email, also set `PLUNK_API_KEY` and `EMAIL_DOMAIN`
 3. Run `kamal setup` for first deploy, `kamal deploy` for subsequent deploys
 
 See `config/deploy.yml.example` for the full configuration template.

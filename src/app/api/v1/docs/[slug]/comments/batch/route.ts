@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
@@ -22,7 +23,7 @@ type RouteContext = { params: Promise<{ slug: string }> };
 
 export async function POST(request: NextRequest, { params }: RouteContext) {
   const { slug } = await params;
-  const limited = enforceRateLimit(request, LIMITS.commentBatch.bucket, LIMITS.commentBatch.limit, LIMITS.commentBatch.windowMs);
+  const limited = await enforceRateLimit(request, LIMITS.commentBatch.bucket, LIMITS.commentBatch.limit, LIMITS.commentBatch.windowMs);
   if (limited) return limited;
 
   const { doc, authorized } = await findDocWithReadAccess(slug, request);
@@ -123,27 +124,26 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
     // All-or-nothing: a mid-batch failure must not leave partial comments
     // persisted (which would also mean the owner is notified about a batch that
     // didn't fully land).
-    const comments = await prisma.$transaction(
-      body.comments.map((c: Record<string, unknown>, i: number) =>
-        prisma.comment.create({
-          data: {
-            docId: doc.id,
-            body: c.body as string,
-            author: (c.author as string) || "anonymous",
-            authorType: c.author_type === "agent" ? "agent" : "human",
-            anchorType: (c.anchor_type as string) || null,
-            anchorRef: parsed[i].anchorRef,
-            anchorText: (c.anchor_text as string) || null,
-            docVersion: latestVersion?.versionNumber ?? 1,
-            status: "open",
-            crossRefSlug: (c.cross_ref_slug as string) || null,
-            crossRefLine: parsed[i].crossRefLine,
-            parentId: (c.parent_id as string) || null,
-            identifier,
-          },
-        })
-      )
-    );
+    const now = Date.now();
+    const comments = (body.comments as Array<Record<string, unknown>>).map((c, i) => ({
+      id: randomUUID(),
+      docId: doc.id,
+      body: c.body as string,
+      author: (c.author as string) || "anonymous",
+      authorType: c.author_type === "agent" ? "agent" : "human",
+      anchorType: (c.anchor_type as string) || null,
+      anchorRef: parsed[i].anchorRef,
+      anchorText: (c.anchor_text as string) || null,
+      docVersion: latestVersion?.versionNumber ?? 1,
+      status: "open",
+      crossRefSlug: (c.cross_ref_slug as string) || null,
+      crossRefLine: parsed[i].crossRefLine,
+      parentId: (c.parent_id as string) || null,
+      identifier,
+      // A millisecond apart, so the feed (sorted by time) keeps the batch order.
+      createdAt: new Date(now + i),
+    }));
+    await prisma.$transaction([prisma.comment.createMany({ data: comments })]);
 
     // One notification for the whole batch (debounced anyway), suppressed when
     // the owner posted it. Reuse the already-resolved `user`.
