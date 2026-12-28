@@ -4,5 +4,6 @@
   "emailDomain": "example.com",
   "databaseId": "YOUR_D1_DATABASE_ID",
   "previewDatabaseId": "YOUR_PREVIEW_D1_DATABASE_ID",
+  "staticFilesId": "YOUR_KV_NAMESPACE_ID",
   "region": "aws:eu-central-1"
 }

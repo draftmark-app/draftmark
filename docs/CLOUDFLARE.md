@@ -11,6 +11,7 @@ Everything below is optional for contributors: `npm run dev` with Postgres is st
 | App | Workers, built with [vinext](https://vinext.dev) | `next build` in Docker |
 | Database | D1 (SQLite) | Postgres |
 | Rate limits | A Durable Object per limit and visitor | In memory |
+| Scripts and styles of past releases | KV | Not kept |
 | Email | Email Sending | Plunk |
 
 Both come from the same code. Where they need different code, `x.workers.ts` replaces `x.ts` in the Workers build. There are three such pairs, all in `src/lib`: `prisma`, `ratelimit-store` and `email-transport`.
@@ -42,6 +43,14 @@ npx cf d1 create --name draftmark-preview   # Only if you want previews
 
 Add `--jurisdiction eu` to keep the data in the EU. It can't be changed later. Note the `uuid` that each command prints.
 
+Also create a place for the scripts and styles of past releases:
+
+```bash
+npx cf kv namespaces create --title draftmark-static-files
+```
+
+Note its `id`. Without it, some visitors see a broken page for a minute or two during each deploy ([why](#what-happens-during-a-deploy)).
+
 ### 2. Write the configuration
 
 ```bash
@@ -58,6 +67,7 @@ The file is ignored by git. It holds no secrets, only what is specific to your i
 | `emailDomain` | Optional. Emails are sent from `login@` and `notifications@` this domain. Without it, emails are only written to the logs, so nobody can sign in by email |
 | `databaseId` | The production database |
 | `previewDatabaseId` | Optional. The database that all previews share |
+| `staticFilesId` | Recommended. The KV namespace for the scripts and styles of every release |
 | `region` | Optional. The [cloud region](https://developers.cloudflare.com/workers/configuration/placement/) closest to your database |
 
 To find `region`, see where D1 put your database, then pick a cloud region near that airport code:
@@ -95,9 +105,15 @@ npx prisma generate
 npm run deploy:workers
 ```
 
-This builds the Worker, applies new database migrations and deploys. Secrets stay as they are.
+This builds the Worker, stores its scripts and styles in KV, applies new database migrations and deploys. Secrets stay as they are.
 
 To undo a release, run `npx wrangler rollback --name draftmark`. The database is not rolled back. To restore data, use [D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/), which covers the last 30 days.
+
+### What happens during a deploy
+
+A release takes a minute or two to reach all of Cloudflare's locations. Until then, a page from the new release can ask a location that still runs the old one for a script it has never had. Tabs left open across a deploy have the opposite problem.
+
+So `deploy:workers` first copies the release's files to KV, where they stay for 180 days, and every release looks there for files it doesn't have (`cloudflare/static-files.ts`). In a test with constant traffic, this took broken page loads during a deploy from 426 in 10,000 to none. It only works between releases that both have it, so the first deploy after adding `staticFilesId` can still show the problem.
 
 ## Previews
 
