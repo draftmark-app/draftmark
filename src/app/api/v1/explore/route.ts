@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { listedDocs } from "@/lib/listing";
 import { prisma } from "@/lib/prisma";
 
 const PAGE_SIZE = 20;
@@ -7,9 +8,7 @@ export async function GET(request: NextRequest) {
   const cursor = request.nextUrl.searchParams.get("cursor");
 
   const docs = await prisma.doc.findMany({
-    // Mirrors the /explore page: only account-owned docs while anonymous
-    // creation is gated against the current spam wave.
-    where: { visibility: "public", userId: { not: null } },
+    where: listedDocs(),
     orderBy: { createdAt: "desc" },
     take: PAGE_SIZE + 1,
     ...(cursor && {

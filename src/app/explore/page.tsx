@@ -2,6 +2,7 @@ import Link from "next/link";
 import Nav from "@/components/Nav";
 import SiteFooter from "@/components/SiteFooter";
 import ExploreList from "@/components/ExploreList";
+import { listedDocs } from "@/lib/listing";
 import { prisma } from "@/lib/prisma";
 
 export const metadata = {
@@ -21,8 +22,7 @@ const PAGE_SIZE = 20;
 
 export default async function ExplorePage() {
   const docs = await prisma.doc.findMany({
-    // Only account-owned docs: anonymous ones were mostly spam.
-    where: { visibility: "public", userId: { not: null } },
+    where: listedDocs(),
     orderBy: { createdAt: "desc" },
     take: PAGE_SIZE + 1,
     select: {
@@ -65,7 +65,10 @@ export default async function ExplorePage() {
         <div className="page-head">
           <div>
             <h1>Explore</h1>
-            <p className="page-lead">Public docs people have shared.</p>
+            <p className="page-lead">
+              Public docs people have shared. New accounts show up here after a
+              week.
+            </p>
           </div>
         </div>
 

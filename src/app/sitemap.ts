@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { listedDocs } from "@/lib/listing";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -28,11 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // The same docs that /public/[seoSlug] lets search engines index.
   const docs = await prisma.doc.findMany({
-    where: {
-      visibility: "public",
-      seoSlug: { not: null },
-      user: { is: { emailVerifiedAt: { not: null } } },
-    },
+    where: { ...listedDocs(), seoSlug: { not: null } },
     select: { seoSlug: true, updatedAt: true },
     orderBy: { updatedAt: "desc" },
     take: 10_000,

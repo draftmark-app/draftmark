@@ -156,7 +156,7 @@ describe("GET /docs/:slug access paths", () => {
     expect(data.views_count).toBeDefined();
   });
 
-  it("lets search engines index only the public page of a confirmed account's doc", async () => {
+  it("lists only public docs of accounts confirmed a week ago", async () => {
     const account = (emailVerifiedAt: Date | null) =>
       prisma.user.create({ data: { email: `seo-${generateSlug()}@example.com`, emailVerifiedAt } });
     const page = async (userId: string | null, title: string, visibility = "public") => {
@@ -168,20 +168,28 @@ describe("GET /docs/:slug access paths", () => {
       const blocked = /<meta name="robots" content="[^"]*noindex/.test(html) || res.headers.has("x-robots-tag");
       return { doc, path: `/public/${seoSlug}`, blocked };
     };
-    const confirmed = await account(new Date());
+    const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+    const confirmed = await account(daysAgo(7.1));
     const indexed = await page(confirmed.id, "Confirmed");
     const hidden = [
       await page(null, "Anonymous"),
       await page((await account(null)).id, "Unconfirmed"),
+      await page((await account(daysAgo(6.9))).id, "New"),
     ];
     const privateDoc = await page(confirmed.id, "Private", "private");
 
     expect(indexed.blocked).toBe(false);
-    expect(hidden.map((p) => p.blocked)).toEqual([true, true]);
+    expect(hidden.map((p) => p.blocked)).toEqual([true, true, true]);
 
     const sitemap = await (await fetch(`${BASE_URL}/sitemap.xml`)).text();
     expect(sitemap).toContain(indexed.path);
     for (const { path } of [...hidden, privateDoc]) expect(sitemap).not.toContain(path);
+
+    const feed = await (await fetch(`${BASE_URL}/api/v1/explore`)).json();
+    expect(feed.docs.map((d: { slug: string }) => d.slug)).toEqual([indexed.doc.slug]);
+    const explore = await (await fetch(`${BASE_URL}/explore`)).text();
+    expect(explore).toContain(indexed.path);
+    for (const { path } of [...hidden, privateDoc]) expect(explore).not.toContain(path);
 
     for (const suffix of ["", ".md"]) {
       const share = await fetch(`${BASE_URL}/share/${indexed.doc.slug}${suffix}`);
@@ -198,21 +206,6 @@ describe("GET /docs/:slug access paths", () => {
     expect(html).toContain("window.hacked=1");
     expect(html).not.toContain(script);
   }, 20_000);
-
-  it("only lists account-owned docs in the explore feed", async () => {
-    const user = await prisma.user.create({
-      data: { email: `feed-${generateSlug()}@example.com` },
-    });
-    const owned = await createDoc({ visibility: "public", userId: user.id });
-    const anonymous = await createDoc({ visibility: "public" });
-
-    const res = await fetch(`${BASE_URL}/api/v1/explore`);
-    const data = await res.json();
-    const slugs = data.docs.map((d: { slug: string }) => d.slug);
-
-    expect(slugs).toContain(owned.doc.slug);
-    expect(slugs).not.toContain(anonymous.doc.slug);
-  });
 
   it("does not expose owner-only fields to share-token readers", async () => {
     const shareToken = generateShareToken();

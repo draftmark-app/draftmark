@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { isListedAuthor } from "@/lib/listing";
 import { prisma } from "@/lib/prisma";
 import Nav from "@/components/Nav";
 import SiteFooter from "@/components/SiteFooter";
@@ -77,8 +78,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
     },
     // Anonymous docs were the target of link spam, and often hold notes their
-    // authors never meant for search engines.
-    robots: doc.user?.emailVerifiedAt ? undefined : { index: false, follow: false },
+    // authors never meant for search engines. New accounts wait a week.
+    robots: isListedAuthor(doc.user) ? undefined : { index: false, follow: false },
   };
 }
 
