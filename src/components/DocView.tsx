@@ -15,7 +15,7 @@ import { ToastProvider } from "./Toast";
 import { count, timeAgo } from "@/lib/format";
 import { useComments } from "@/lib/useComments";
 import { useMediaQuery } from "@/lib/useMediaQuery";
-import { useNoteAnchors } from "@/lib/useNoteAnchors";
+import { HIGHLIGHT_CSS, useNoteAnchors } from "@/lib/useNoteAnchors";
 import { useReviewerName } from "@/lib/useReviewerName";
 
 type DocData = {
@@ -122,6 +122,7 @@ function Doc({ doc, isOwner, editUrl, authToken, rawUrl }: DocViewProps) {
 
   return (
     <>
+      <style>{HIGHLIGHT_CSS}</style>
       <div className="docbar">
         <b className="docbar-title">{doc.title || "Untitled"}</b>
         <span className="docbar-fact">Version {doc.currentVersion}</span>

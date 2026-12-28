@@ -578,10 +578,7 @@ textarea.input { resize: vertical; }
   .review-panel { width: min(300px, calc(100vw - 2 * var(--edge))); }
 }
 
-/* Marks on the text itself. */
-::highlight(note-human), ::highlight(note-draft) { background-color: var(--highlight); }
-::highlight(note-agent) { background-color: var(--pen-wash); text-decoration: underline wavy var(--pen) 1.5px; }
-::highlight(note-active) { background-color: var(--highlight-strong); }
+/* Marks on the text itself. Passages are styled in useNoteAnchors.ts. */
 ::selection { background: var(--ink); color: var(--paper); }
 [data-noted] { position: relative; }
 [data-noted]::before {

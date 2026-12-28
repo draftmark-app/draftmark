@@ -123,6 +123,14 @@ function anchorY({ range, element, line }: Located): number {
 
 const HIGHLIGHTS = ["note-human", "note-agent", "note-active"] as const;
 
+/** Rendered as a <style> element by DocView. These belong in globals.css, but
+ *  the CSS parser in Next.js 16.1 fails the whole build on ::highlight(). */
+export const HIGHLIGHT_CSS = `
+::highlight(note-human), ::highlight(note-draft) { background-color: var(--highlight); }
+::highlight(note-agent) { background-color: var(--pen-wash); text-decoration: underline wavy var(--pen) 1.5px; }
+::highlight(note-active) { background-color: var(--highlight-strong); }
+`;
+
 /**
  * Ties comment threads to the text they are about. Marks the passages (yellow
  * for people, a red wavy line for agents) and reports how far down the document
