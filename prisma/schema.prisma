@@ -63,6 +63,7 @@ model Doc {
   meta            Json?     @db.JsonB
   userId          String?   @map("user_id")
   commentNotifiedAt DateTime? @map("comment_notified_at") // debounce for owner comment notifications
+  reportedAt  DateTime? @map("reported_at") // when it was in the email about new accounts
   createdAt   DateTime     @default(now()) @map("created_at")
   updatedAt   DateTime     @updatedAt @map("updated_at")
   user           User?      @relation(fields: [userId], references: [id], onDelete: SetNull)

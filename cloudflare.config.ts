@@ -24,7 +24,7 @@ type Deployment = {
   staticFilesId?: string;
   /** Refuses new accounts from the email domains listed here, one per line. */
   disposableEmailListUrl?: string;
-  /** Gets a weekly email with the public docs of new accounts, to spot spam. */
+  /** Gets a daily email with new public docs of new accounts, to spot spam. */
   moderationEmail?: string;
   /** Cloud region closest to the database, e.g. "aws:eu-central-1". */
   region?: string;
@@ -86,8 +86,8 @@ export default defineConfig(({ isPreview, mode }) => {
       previewUrls: true,
       triggers: [
         ...(live?.zone ? [triggers.fetch({ pattern: `${live.domain}/*`, zone: live.zone })] : []),
-        // Mondays at 07:00 UTC.
-        ...(live?.moderationEmail ? [triggers.scheduled({ schedule: "0 7 * * MON" })] : []),
+        // Every day at 07:00 UTC.
+        ...(live?.moderationEmail ? [triggers.scheduled({ schedule: "0 7 * * *" })] : []),
       ],
       domains: live && !live.zone ? [live.domain] : [],
       // Pages make several D1 queries, so run near the database instead of near

@@ -104,7 +104,7 @@ Base: `/api/v1`. Auth via `Authorization: Bearer {api_key}` for read ops on priv
 
 **Links need an account:** creating, editing or importing a doc with links to other websites, or posting them in a comment on a public doc, needs an account with a confirmed email (401 anonymous, 403 unconfirmed). `src/lib/web-links.ts` finds the links with the same parser that renders docs; `checkWebLinks` in `src/lib/auth.ts` holds the rule. Any new way to write doc or comment text must call it. Comments on private docs are exempt: only invited people can see them. New accounts from throwaway email services are refused (`src/lib/disposable-email.ts`, off unless `DISPOSABLE_EMAIL_LIST_URL` is set).
 
-**Explore and search engines:** only public docs of accounts that confirmed their email at least 7 days ago are listed on Explore, indexable (at `/public/{seoSlug}`) and in the sitemap. The rule is in `src/lib/listing.ts`. On Cloudflare, `moderationEmail` gets a weekly email with the docs of new accounts (`src/lib/new-docs-report.ts`, run by `scheduled` in `cloudflare/worker.ts`). `/share`, `/c` and all anonymous docs stay `noindex`.
+**Explore and search engines:** only public docs of accounts that confirmed their email at least 7 days ago are listed on Explore, indexable (at `/public/{seoSlug}`) and in the sitemap. The rule is in `src/lib/listing.ts`. On Cloudflare, `moderationEmail` gets a daily email with new docs of new accounts, each reported once (`src/lib/new-docs-report.ts`, run by `scheduled` in `cloudflare/worker.ts`). `/share`, `/c` and all anonymous docs stay `noindex`.
 
 Key endpoints:
 - `POST /docs` — Create doc (accepts content, visibility, expected_reviews, review_deadline, meta)
