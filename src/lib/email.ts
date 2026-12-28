@@ -1,4 +1,5 @@
 import { deliver } from "./email-transport";
+import { count } from "./format";
 
 function sender(name: "login" | "notifications"): string {
   return `${name}@${process.env.EMAIL_DOMAIN || "draftmark.app"}`;
@@ -127,6 +128,55 @@ export async function sendReplyNotificationEmail(
         </div>
       `,
     { label: "Reply Notification", detail: `${opts.docUrl}\n\nUnsubscribe: ${opts.unsubUrl}` }
+  );
+}
+
+export async function sendNewDocsEmail(
+  email: string,
+  { docs, total }: {
+    docs: { title: string; url: string; author: string; listedFrom: Date }[];
+    /** More than `docs` holds when there are too many to list. */
+    total: number;
+  }
+): Promise<void> {
+  const items = docs.map(({ title, url, author, listedFrom }) => ({
+    title: title.length > 120 ? `${title.slice(0, 120)}…` : title,
+    url,
+    details: `${author}, ${
+      listedFrom <= new Date()
+        ? "on Explore now"
+        : `on Explore from ${listedFrom.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}`
+    }`,
+  }));
+  const more = total > docs.length ? `And ${total - docs.length} more.` : "";
+  await sendEmail(
+    email,
+    sender("notifications"),
+    `${count(total, "doc")} from new accounts on Draftmark`,
+    `
+        <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto; padding: 40px 20px;">
+          <h2 style="margin-bottom: 12px;">${count(total, "doc")} from new accounts</h2>
+          <p style="color: #333; margin-bottom: 24px;">
+            Look for spam. Docs reach Explore and search engines a week after
+            their account confirms its email.
+          </p>
+          ${items
+            .map(
+              ({ title, url, details }) => `<p style="margin: 0 0 18px; line-height: 1.5;">
+            <a href="${escapeHtml(url)}" style="color: #111; font-weight: 700;">${escapeHtml(title)}</a><br>
+            <span style="color: #6b6b6b; font-size: 14px;">${escapeHtml(details)}</span>
+          </p>`
+            )
+            .join("\n          ")}
+          ${more && `<p style="color: #333;">${more}</p>`}
+        </div>
+      `,
+    {
+      label: "New Docs",
+      detail: [...items.map(({ title, url, details }) => `${title}\n${url}\n${details}`), more]
+        .filter(Boolean)
+        .join("\n\n"),
+    }
   );
 }
 

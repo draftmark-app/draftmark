@@ -24,6 +24,8 @@ type Deployment = {
   staticFilesId?: string;
   /** Refuses new accounts from the email domains listed here, one per line. */
   disposableEmailListUrl?: string;
+  /** Gets a weekly email with the public docs of new accounts, to spot spam. */
+  moderationEmail?: string;
   /** Cloud region closest to the database, e.g. "aws:eu-central-1". */
   region?: string;
 };
@@ -82,7 +84,11 @@ export default defineConfig(({ isPreview, mode }) => {
       // to the same Worker, so their addresses have to stay on here too.
       workersDev: isPreview,
       previewUrls: true,
-      triggers: live?.zone ? [triggers.fetch({ pattern: `${live.domain}/*`, zone: live.zone })] : [],
+      triggers: [
+        ...(live?.zone ? [triggers.fetch({ pattern: `${live.domain}/*`, zone: live.zone })] : []),
+        // Mondays at 07:00 UTC.
+        ...(live?.moderationEmail ? [triggers.scheduled({ schedule: "0 7 * * MON" })] : []),
+      ],
       domains: live && !live.zone ? [live.domain] : [],
       // Pages make several D1 queries, so run near the database instead of near
       // the visitor.
@@ -110,7 +116,9 @@ export default defineConfig(({ isPreview, mode }) => {
         ...(target?.disposableEmailListUrl && {
           DISPOSABLE_EMAIL_LIST_URL: bindings.text(target.disposableEmailListUrl),
         }),
+        ...(live?.moderationEmail && { MODERATION_EMAIL: bindings.text(live.moderationEmail) }),
         ...(isTest && {
+          MODERATION_EMAIL: bindings.text("moderator@draftmark.test"),
           RATE_LIMIT_DISABLED: bindings.text("1"),
           DISPOSABLE_EMAIL_LIST_URL: bindings.text("data:,throwaway.test"),
         }),
