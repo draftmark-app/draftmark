@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import Nav from "@/components/Nav";
+import SiteFooter from "@/components/SiteFooter";
 import MarkdownPreview from "@/components/MarkdownPreview";
+import { count } from "@/lib/format";
 import { buildMetaDescription } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -118,17 +121,12 @@ export default async function SEODocPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="seo-page">
-        <nav className="seo-nav">
-          <Link href="/" className="logo">
-            draft<span>mark</span>
-          </Link>
-        </nav>
-
-        <article className="seo-article">
-          <header className="seo-header">
-            <h1 className="seo-title">{doc.title || "Untitled"}</h1>
-            <div className="seo-meta">
+      <Nav />
+      <main className="sheet">
+        <article className="sheet-doc">
+          <header className="doc-header">
+            <h1>{doc.title || "Untitled"}</h1>
+            <p className="doc-facts">
               <time dateTime={doc.createdAt.toISOString()}>
                 {doc.createdAt.toLocaleDateString("en-US", {
                   year: "numeric",
@@ -136,9 +134,9 @@ export default async function SEODocPage({ params }: Props) {
                   day: "numeric",
                 })}
               </time>
-              <span>{doc._count.comments} comments</span>
-              <span>{doc._count.reviews} reviews</span>
-            </div>
+              <span>{count(doc._count.comments, "note")}</span>
+              <span>{count(doc._count.reviews, "review")}</span>
+            </p>
           </header>
 
           {/* demoteH1: the page title above is the sole <h1>; any in-content
@@ -147,27 +145,22 @@ export default async function SEODocPage({ params }: Props) {
             content={stripMatchingH1(doc.content, doc.title)}
             demoteH1
           />
-
-          <SeoReactions reactions={doc.reactions} />
-          <SeoComments comments={doc.comments} totalCount={doc._count.comments} />
-
-          <footer className="seo-footer">
-            <Link href={`/share/${doc.slug}`} className="btn-ghost">
-              join the conversation &rarr;
-            </Link>
-            <Link href="/" className="btn-ghost">
-              what is draftmark? &rarr;
-            </Link>
-          </footer>
         </article>
 
-        <footer className="seo-site-footer">
-          <p>
-            Published on <Link href="/">Draftmark</Link> — markdown sharing for
-            humans and agents.
-          </p>
-        </footer>
-      </div>
+        <div className="sheet-after">
+          <SeoReactions reactions={doc.reactions} />
+          <SeoComments comments={doc.comments} totalCount={doc._count.comments} />
+          <div className="hero-actions seo-actions">
+            <Link href={`/share/${doc.slug}`} className="btn-primary">
+              Add your notes
+            </Link>
+            <Link href="/" className="btn-ghost">
+              What is Draftmark?
+            </Link>
+          </div>
+        </div>
+      </main>
+      <SiteFooter />
     </>
   );
 }
@@ -201,9 +194,9 @@ function SeoReactions({
   }
 
   return (
-    <div className="seo-reactions">
+    <div className="reactions">
       {Object.entries(counts).map(([emoji, count]) => (
-        <span key={emoji} className="seo-reaction-pill">
+        <span key={emoji} className="reaction">
           {EMOJI_LABELS[emoji] || emoji} {count}
         </span>
       ))}
@@ -227,34 +220,28 @@ function SeoComments({
   if (totalCount === 0) return null;
 
   return (
-    <div className="seo-comments">
-      <h3 className="seo-comments-heading">
-        {totalCount} comment{totalCount !== 1 ? "s" : ""}
-      </h3>
+    <section className="notes-below">
+      <h2>
+        {count(totalCount, "note")}
+      </h2>
       {comments.map((c) => (
-        <div key={c.id} className="seo-comment">
-          <div className="seo-comment-header">
-            <span className="seo-comment-author">
-              {c.author}
-              {c.authorType === "agent" && (
-                <span className="seo-agent-badge">agent</span>
-              )}
-            </span>
-            <span className="seo-comment-time">
+        <article key={c.id} className="note">
+          <p className="note-by">
+            <b>{c.author}</b>
+            {c.authorType === "agent" && <span className="agent-tag">agent</span>}
+            <time dateTime={c.createdAt.toISOString()}>
               {c.createdAt.toLocaleDateString("en-US", {
                 month: "short",
                 day: "numeric",
               })}
-            </span>
-          </div>
-          <p className="seo-comment-body">{c.body}</p>
-        </div>
+            </time>
+          </p>
+          <p className="note-body">{c.body}</p>
+        </article>
       ))}
       {totalCount > comments.length && (
-        <p className="seo-comments-more">
-          +{totalCount - comments.length} more
-        </p>
+        <p className="muted">and {totalCount - comments.length} more</p>
       )}
-    </div>
+    </section>
   );
 }

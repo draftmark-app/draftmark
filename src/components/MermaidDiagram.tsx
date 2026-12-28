@@ -2,13 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 
-function getTheme(): "dark" | "default" {
-  if (typeof document === "undefined") return "dark";
-  return document.documentElement.getAttribute("data-theme") === "light"
-    ? "default"
-    : "dark";
-}
-
 export default function MermaidDiagram({ chart }: { chart: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -19,41 +12,28 @@ export default function MermaidDiagram({ chart }: { chart: string }) {
     async function render() {
       const mermaid = (await import("mermaid")).default;
 
-      const isDark = getTheme() === "dark";
+      // Mermaid needs literal colours, so read them from the active theme.
+      const style = getComputedStyle(document.documentElement);
+      const color = (name: string) => style.getPropertyValue(name).trim();
+      const [paper, surface, ink] = ["--paper", "--surface", "--ink"].map(color);
       mermaid.initialize({
         startOnLoad: false,
         theme: "base",
-        themeVariables: isDark
-          ? {
-              primaryColor: "#1a1a1a",
-              primaryTextColor: "#e8e6e1",
-              primaryBorderColor: "#3a3a3a",
-              lineColor: "#8a7a66",
-              secondaryColor: "#242424",
-              tertiaryColor: "#141414",
-              background: "#141414",
-              mainBkg: "#1a1a1a",
-              nodeBorder: "#3a3a3a",
-              clusterBkg: "#141414",
-              clusterBorder: "#3a3a3a",
-              edgeLabelBackground: "#141414",
-              fontFamily: "var(--font-geist-mono), monospace",
-            }
-          : {
-              primaryColor: "#f0efec",
-              primaryTextColor: "#1a1a1a",
-              primaryBorderColor: "#ddd9d0",
-              lineColor: "#a09070",
-              secondaryColor: "#e8e4dc",
-              tertiaryColor: "#fafaf8",
-              background: "#fafaf8",
-              mainBkg: "#f0efec",
-              nodeBorder: "#ddd9d0",
-              clusterBkg: "#fafaf8",
-              clusterBorder: "#ddd9d0",
-              edgeLabelBackground: "#fafaf8",
-              fontFamily: "var(--font-geist-mono), monospace",
-            },
+        themeVariables: {
+          primaryColor: paper,
+          primaryTextColor: ink,
+          primaryBorderColor: ink,
+          lineColor: ink,
+          secondaryColor: surface,
+          tertiaryColor: paper,
+          background: paper,
+          mainBkg: paper,
+          nodeBorder: ink,
+          clusterBkg: surface,
+          clusterBorder: color("--line"),
+          edgeLabelBackground: paper,
+          fontFamily: "inherit",
+        },
       });
 
       if (cancelled || !containerRef.current) return;
@@ -94,7 +74,7 @@ export default function MermaidDiagram({ chart }: { chart: string }) {
     return (
       <div className="mermaid-error">
         <pre>{chart}</pre>
-        <span className="mermaid-error-label">mermaid error: {error}</span>
+        <p className="form-error">This diagram could not be drawn: {error}</p>
       </div>
     );
   }

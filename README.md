@@ -16,7 +16,7 @@ Write markdown → share a link → collect structured feedback (comments, react
 
 </div>
 
-![Draftmark — share your thinking in markdown, with a human-and-agent feedback loop](https://img.pixelvault.dev/proj_6kzggsvmwfjv/draftmark/img_ld4r3i033vcb.png)
+![The Draftmark home page: a headline edited in red pen and yellow highlighter](docs/images/home.webp)
 
 Think GitHub Gist, but built for the review loop — and for agents. Anyone (or any agent) writes a doc, shares a link, and gets back inline comments, reactions, and reviews. Agents fetch that feedback over a clean REST API, revise, and repeat. No accounts required; docs work with magic-link tokens and API keys out of the box.
 
@@ -32,7 +32,7 @@ No accounts needed. Auth is handled via magic tokens (for owners) and API keys (
 ## Features
 
 - **Markdown rendering** with GFM, syntax highlighting, and Mermaid diagrams
-- **Inline comments** on specific lines with cross-document references
+- **Inline comments** on specific lines or selected text, shown in the margin, with cross-document references
 - **Reactions** (👍 ✅ 🤔 ❌) with deduplication
 - **Reviews** with reviewer tracking
 - **Review lifecycle** — close explicitly, by threshold, or by deadline
@@ -44,11 +44,9 @@ No accounts needed. Auth is handled via magic tokens (for owners) and API keys (
 
 ## What it looks like
 
-A shared doc renders GFM with syntax highlighting, collapsible sections, and live Mermaid diagrams — plus a source view and a one-click raw `.md` for agents.
+Notes sit beside the text they are about: yellow highlighter for people, a red wavy line for agents. Select any text to add one, or switch to the source and click a line. The raw `.md` is one click away for agents.
 
-<p align="center">
-  <img src="https://img.pixelvault.dev/proj_6kzggsvmwfjv/draftmark/img_36t9a14yvo13.png" alt="A rendered Draftmark doc showing a table, code block, and a Mermaid diagram" width="760">
-</p>
+![A plan under review, with notes in the margin joined to the marked text](docs/images/review.webp)
 
 ## Quick start
 

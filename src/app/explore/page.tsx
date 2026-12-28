@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Nav from "@/components/Nav";
+import SiteFooter from "@/components/SiteFooter";
 import ExploreList from "@/components/ExploreList";
 import { prisma } from "@/lib/prisma";
 
@@ -63,19 +64,23 @@ export default async function ExplorePage() {
     <>
       <Nav />
 
-      <main className="static-page" style={{ maxWidth: 860 }}>
-        <h1>Explore</h1>
-        <p>Public documents shared on Draftmark.</p>
+      <main className="page">
+        <div className="page-head">
+          <div>
+            <h1>Explore</h1>
+            <p className="page-lead">Public docs people have shared.</p>
+          </div>
+        </div>
 
         {initialDocs.length === 0 ? (
-          <p style={{ marginTop: 32 }}>
-            No public documents yet.{" "}
-            <Link href="/new">Be the first to create one.</Link>
+          <p>
+            Nothing public yet. <Link href="/new">Share the first one.</Link>
           </p>
         ) : (
           <ExploreList initialDocs={initialDocs} initialCursor={nextCursor} />
         )}
       </main>
+      <SiteFooter />
     </>
   );
 }

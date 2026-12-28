@@ -1,98 +1,75 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useEffect, useState } from "react";
 
-type TocItem = {
-  id: string;
-  text: string;
-  level: number;
-};
+type Heading = { id: string; text: string; level: 2 | 3 };
 
+/** A column beside the document on wide screens, a collapsed list above it on
+ *  narrow ones. */
 export default function TableOfContents({
   containerRef,
 }: {
-  containerRef: React.RefObject<HTMLDivElement | null>;
+  containerRef: React.RefObject<HTMLElement | null>;
 }) {
-  const [headings, setHeadings] = useState<TocItem[]>([]);
-  const [activeId, setActiveId] = useState<string>("");
-  const [isOpen, setIsOpen] = useState(false);
-  const observerRef = useRef<IntersectionObserver | null>(null);
+  const [headings, setHeadings] = useState<Heading[]>([]);
+  const [activeId, setActiveId] = useState("");
+  const [open, setOpen] = useState(false);
 
-  // Scan the rendered DOM for h2/h3 headings
-  const scanHeadings = useCallback(() => {
+  useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
+    const elements = [
+      ...container.querySelectorAll<HTMLElement>(
+        ".markdown-body h2[id], .markdown-body h3[id]"
+      ),
+    ].filter((el) => el.id);
 
-    const els = container.querySelectorAll<HTMLElement>(
-      ".markdown-body h2[id], .markdown-body h3[id]"
+    // Headings only exist once the markdown has rendered.
+    setHeadings(
+      elements.map((el) => ({
+        id: el.id,
+        text: el.textContent?.replace(/^#/, "") ?? "",
+        level: el.tagName === "H2" ? 2 : 3,
+      }))
     );
-    const items: TocItem[] = [];
-    els.forEach((el) => {
-      if (el.id) {
-        items.push({
-          id: el.id,
-          text: el.textContent?.replace(/^#\s*/, "") || "",
-          level: el.tagName === "H2" ? 2 : 3,
-        });
-      }
-    });
-    setHeadings(items);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((entry) => entry.isIntersecting);
+        if (visible) setActiveId(visible.target.id);
+      },
+      { rootMargin: "-80px 0px -60% 0px" }
+    );
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
   }, [containerRef]);
 
-  // Scan after initial render
-  useEffect(() => {
-    // Small delay to let react-markdown finish rendering
-    const timer = setTimeout(scanHeadings, 100);
-    return () => clearTimeout(timer);
-  }, [scanHeadings]);
-
-  // Observe heading visibility for active tracking
-  useEffect(() => {
-    if (headings.length === 0) return;
-
-    observerRef.current = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveId(entry.target.id);
-            break;
-          }
-        }
-      },
-      { rootMargin: "-80px 0px -60% 0px", threshold: 0 }
-    );
-
-    for (const h of headings) {
-      const el = document.getElementById(h.id);
-      if (el) observerRef.current.observe(el);
-    }
-
-    return () => observerRef.current?.disconnect();
-  }, [headings]);
-
-  if (headings.length < 2) return null;
+  // Keeps its place in the layout either way.
+  if (headings.length < 2) return <div className="toc" />;
 
   return (
-    <div className={`toc ${isOpen ? "toc-open" : ""}`}>
-      <button className="toc-toggle" onClick={() => setIsOpen(!isOpen)}>
-        <span className="toc-toggle-label">contents</span>
-        <span className="toc-toggle-icon">{isOpen ? "−" : "+"}</span>
+    <nav className="toc" aria-label="Contents" data-open={open || undefined}>
+      <button
+        type="button"
+        className="text-btn toc-toggle"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {open ? "Hide contents" : "Contents"}
       </button>
-      {isOpen && (
-        <ul className="toc-list">
-          {headings.map((h) => (
-            <li key={h.id} className={`toc-item toc-level-${h.level}`}>
-              <a
-                href={`#${h.id}`}
-                className={`toc-link ${activeId === h.id ? "toc-active" : ""}`}
-                onClick={() => setIsOpen(false)}
-              >
-                {h.text}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+      <ul>
+        {headings.map((h, i) => (
+          <li key={`${h.id}-${i}`} data-level={h.level}>
+            <a
+              href={`#${h.id}`}
+              aria-current={activeId === h.id ? "true" : undefined}
+              onClick={() => setOpen(false)}
+            >
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

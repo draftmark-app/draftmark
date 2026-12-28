@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Nav from "@/components/Nav";
+import MarkedExcerpt from "@/components/MarkedExcerpt";
 import SiteFooter from "@/components/SiteFooter";
 
 export const metadata = {
@@ -17,88 +18,74 @@ export default function WritingPage() {
   return (
     <>
       <Nav />
+      <main>
 
-      <section className="usecase-hero">
+      <section className="page-hero">
         <div>
-          <div className="tag">writing workflow</div>
           <h1>
             Write the draft.
             <br />
-            Get <em>honest</em> feedback.
+            Get <mark>honest</mark> feedback.
             <br />
             Publish with confidence.
           </h1>
           <p className="hero-desc">
-            Your best writing comes from good feedback. Draftmark gives you a
-            clean space to share drafts, collect reactions and inline comments,
-            and revise — without the noise of a doc editor.
+            Send a draft as a link. Friends and editors mark the sentence they
+            mean, and you revise without digging through email or a cluttered
+            doc.
           </p>
           <div className="hero-actions">
             <Link href="/new" className="btn-primary">
-              share a draft
+              Share a draft
             </Link>
             <Link href="/explore" className="btn-ghost">
-              explore public docs &rarr;
+              Explore public docs
             </Link>
           </div>
         </div>
-        <div className="usecase-hero-visual">
-          <div className="usecase-visual-node highlight-accent">
-            <span className="usecase-visual-icon">&#9998;</span>
-            <span>Write draft</span>
-          </div>
-          <div className="usecase-visual-arrow">&darr;</div>
-          <div className="usecase-visual-node">
-            <span className="usecase-visual-icon">&#8599;</span>
-            <span>Share link</span>
-          </div>
-          <div className="usecase-visual-arrow">&darr;</div>
-          <div className="usecase-visual-row">
-            <div className="usecase-visual-node highlight-blue">
-              <span>&#128077; React</span>
-            </div>
-            <div className="usecase-visual-node highlight-blue">
-              <span>#42 Comment</span>
-            </div>
-          </div>
-          <div className="usecase-visual-arrow">&darr;</div>
-          <div className="usecase-visual-node highlight-accent">
-            <span className="usecase-visual-icon">&#10227;</span>
-            <span>Revise</span>
-          </div>
+        <div>
+          <MarkedExcerpt
+            title="What we got wrong about onboarding"
+            status="Version 2"
+            note={{ author: "Sam", body: "This is the real opening. Cut the paragraph above it." }}
+          >
+            <p>
+              Onboarding is an important part of any product.{" "}
+              <mark>
+                Last spring, four in ten people closed our app before the second
+                screen.
+              </mark>
+            </p>
+          </MarkedExcerpt>
         </div>
       </section>
 
       {/* THE LOOP */}
-      <section className="usecase-section">
-        <div className="usecase-section-label">{"// the loop"}</div>
-        <div className="usecase-steps">
-          <div className="usecase-step">
-            <div className="step-num">01</div>
+      <section className="section">
+        <h2 className="section-title">The loop</h2>
+        <div className="steps">
+          <div>
             <h3>Write</h3>
             <p>
               Draft your post, essay, or article in markdown. Full GFM support
               with syntax highlighting, tables, and Mermaid diagrams.
             </p>
           </div>
-          <div className="usecase-step">
-            <div className="step-num">02</div>
+          <div>
             <h3>Share</h3>
             <p>
               Get a clean URL. No login needed to view or comment. Send it to
               your editor, your writing group, or post it publicly.
             </p>
           </div>
-          <div className="usecase-step">
-            <div className="step-num">03</div>
+          <div>
             <h3>React &amp; Comment</h3>
             <p>
               Readers leave emoji reactions for quick signal. Editors leave
               inline comments anchored to specific lines for detailed feedback.
             </p>
           </div>
-          <div className="usecase-step">
-            <div className="step-num">04</div>
+          <div>
             <h3>Revise</h3>
             <p>
               Update your draft. Old comments are tagged with their version.
@@ -109,11 +96,10 @@ export default function WritingPage() {
       </section>
 
       {/* FEATURES */}
-      <section className="usecase-section">
-        <div className="usecase-section-label">{"// built for writers"}</div>
-        <div className="features-grid">
-          <div className="feature">
-            <div className="feature-icon">[md]</div>
+      <section className="section">
+        <h2 className="section-title">Built for writers</h2>
+        <div className="points">
+          <div>
             <h3>Rendered markdown</h3>
             <p>
               Publication-ready preview with full GFM support. Syntax
@@ -121,16 +107,14 @@ export default function WritingPage() {
               like the final product.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#128077;]</div>
+          <div>
             <h3>Reactions</h3>
             <p>
               Quick emoji reactions on any doc. A lightweight signal — does
               this resonate? — alongside detailed comments.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[#42]</div>
+          <div>
             <h3>Inline comments</h3>
             <p>
               Feedback anchored to specific lines. &ldquo;This paragraph
@@ -138,24 +122,21 @@ export default function WritingPage() {
               thread.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#8599;]</div>
+          <div>
             <h3>Clean share links</h3>
             <p>
               Every doc gets a clean URL at draftmark.app/share/:slug. No
               cruft, no required login. Share it anywhere.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#128274;]</div>
+          <div>
             <h3>Access control</h3>
             <p>
               Public drafts for open feedback. Private drafts with magic links
               for trusted reviewers. You control who sees what.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#128209;]</div>
+          <div>
             <h3>Collections</h3>
             <p>
               Group a blog series, a book chapter and its outline, or related
@@ -166,12 +147,12 @@ export default function WritingPage() {
       </section>
 
       {/* EXAMPLE WORKFLOW */}
-      <section className="usecase-section">
-        <div className="usecase-section-label">{"// example: blog post review"}</div>
-        <div className="usecase-example">
-          <div className="usecase-example-step">
-            <div className="usecase-example-label">writer creates draft</div>
-            <div className="usecase-code">
+      <section className="section">
+        <h2 className="section-title">Example: a blog post</h2>
+        <div className="example">
+          <div>
+            <h3>Writer creates draft</h3>
+            <div className="code">
               <span className="code-comment">
                 # paste markdown in the editor or POST via API
               </span>
@@ -195,12 +176,10 @@ export default function WritingPage() {
               {"}"}
             </div>
           </div>
-          <div className="usecase-example-divider">
-            <span>editor reviews at draftmark.app/share/abc123</span>
-          </div>
-          <div className="usecase-example-step">
-            <div className="usecase-example-label">editor leaves feedback</div>
-            <div className="usecase-code">
+          <p className="aside">Editor reviews at draftmark.app/share/abc123</p>
+          <div>
+            <h3>Editor leaves feedback</h3>
+            <div className="code">
               <span className="code-comment">
                 # inline comment on line 15
               </span>
@@ -219,12 +198,10 @@ export default function WritingPage() {
               </span>
             </div>
           </div>
-          <div className="usecase-example-divider">
-            <span>writer revises and closes review</span>
-          </div>
-          <div className="usecase-example-step">
-            <div className="usecase-example-label">publish with confidence</div>
-            <div className="usecase-code">
+          <p className="aside">Writer revises and closes review</p>
+          <div>
+            <h3>Publish with confidence</h3>
+            <div className="code">
               <span className="code-method">PATCH</span>{" "}
               <span className="code-url">/api/v1/docs/abc123</span>
               <br />
@@ -248,21 +225,22 @@ export default function WritingPage() {
       </section>
 
       {/* CTA */}
-      <section className="usecase-cta">
+      <section className="closing">
         <h2>
           Your best writing comes
           <br />
-          <em>from good feedback.</em>
+          <mark>from good feedback.</mark>
         </h2>
-        <div className="hero-actions" style={{ justifyContent: "center" }}>
+        <div className="hero-actions">
           <Link href="/new" className="btn-primary">
-            share a draft
+            Share a draft
           </Link>
           <Link href="/explore" className="btn-ghost">
-            explore public docs &rarr;
+            Explore public docs
           </Link>
         </div>
       </section>
+      </main>
 
       <SiteFooter />
     </>

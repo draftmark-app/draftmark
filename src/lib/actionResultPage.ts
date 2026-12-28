@@ -1,6 +1,5 @@
 // Minimal self-contained HTML page for email-link landing routes (confirm /
-// unsubscribe). Inline-styled with the app's dark palette so it needs no client
-// bundle. `status` controls the HTTP code (200 ok, 400 invalid link).
+// unsubscribe). Carries its own styles so it needs no client bundle. `status` controls the HTTP code (200 ok, 400 invalid link).
 
 function esc(s: string): string {
   return s
@@ -23,25 +22,31 @@ export function actionResultPage(opts: {
   formButtonLabel?: string;
   status?: number;
 }): Response {
-  const btnStyle =
-    "display:inline-block;margin-top:24px;background:#c8b89a;color:#0d0d0d;padding:10px 20px;border-radius:6px;text-decoration:none;border:none;font:inherit;font-weight:500;cursor:pointer;";
   const action =
     opts.formAction && opts.formButtonLabel
-      ? `<form method="post" action="${esc(opts.formAction)}"><button type="submit" style="${btnStyle}">${esc(
+      ? `<form method="post" action="${esc(opts.formAction)}"><button type="submit" class="btn">${esc(
           opts.formButtonLabel
         )}</button></form>`
       : opts.linkUrl && opts.linkLabel
-        ? `<a href="${esc(opts.linkUrl)}" style="${btnStyle}">${esc(opts.linkLabel)}</a>`
+        ? `<a href="${esc(opts.linkUrl)}" class="btn">${esc(opts.linkLabel)}</a>`
         : "";
   const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>${esc(opts.heading)} — Draftmark</title></head>
-<body style="margin:0;background:#0d0d0d;color:#e8e6e1;font-family:sans-serif;">
-  <div style="max-width:480px;margin:0 auto;padding:80px 24px;text-align:center;">
-    <h1 style="font-size:22px;margin-bottom:12px;">${esc(opts.heading)}</h1>
-    <p style="color:#8a8a8a;line-height:1.5;">${esc(opts.message)}</p>
+<title>${esc(opts.heading)} — Draftmark</title>
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#111,#f1f1f1);--paper:light-dark(#fff,#161616)}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Schibsted Grotesk",system-ui,sans-serif}
+div{max-width:440px;margin:0 auto;padding:80px 24px}
+h1{margin:0 0 12px;font-size:36px;line-height:1.1;letter-spacing:-.035em}
+p{margin:0}
+.btn{display:inline-block;margin-top:24px;padding:11px 20px;border:0;border-radius:3px;background:var(--ink);color:var(--paper);font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer}
+</style></head>
+<body>
+  <div>
+    <h1>${esc(opts.heading)}</h1>
+    <p>${esc(opts.message)}</p>
     ${action}
   </div>
 </body></html>`;

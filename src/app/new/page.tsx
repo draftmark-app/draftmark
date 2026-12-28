@@ -3,16 +3,17 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Nav from "@/components/Nav";
-import MarkdownPreview from "@/components/MarkdownPreview";
+import DocEditor, { type DraftFields } from "@/components/DocEditor";
 
 export default function NewDocPage() {
   const router = useRouter();
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
-  const [visibility, setVisibility] = useState<"public" | "private">("public");
-  const [activeTab, setActiveTab] = useState<"source" | "preview">("source");
-  const [expectedReviews, setExpectedReviews] = useState("");
-  const [reviewDeadline, setReviewDeadline] = useState("");
+  const [draft, setDraft] = useState<DraftFields>({
+    title: "",
+    content: "",
+    visibility: "public",
+    expectedReviews: "",
+    reviewDeadline: "",
+  });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
@@ -25,8 +26,8 @@ export default function NewDocPage() {
   }, []);
 
   async function handleCreate() {
-    if (!content.trim()) {
-      setError("Content is required");
+    if (!draft.content.trim()) {
+      setError("Write something first.");
       return;
     }
 
@@ -38,11 +39,13 @@ export default function NewDocPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          content,
-          visibility,
-          title: title || undefined,
-          expected_reviews: expectedReviews ? parseInt(expectedReviews) : undefined,
-          review_deadline: reviewDeadline || undefined,
+          content: draft.content,
+          visibility: draft.visibility,
+          title: draft.title || undefined,
+          expected_reviews: draft.expectedReviews
+            ? parseInt(draft.expectedReviews)
+            : undefined,
+          review_deadline: draft.reviewDeadline || undefined,
         }),
       });
 
@@ -77,102 +80,23 @@ export default function NewDocPage() {
   return (
     <>
       <Nav />
-      <div className="create-page">
-        <div className="create-header">
-          <h1>New document</h1>
-          <div className="create-controls">
-            <div className="visibility-toggle">
-              <button
-                className={`vis-btn ${visibility === "public" ? "active" : ""}`}
-                onClick={() => setVisibility("public")}
-              >
-                public
-              </button>
-              <button
-                className={`vis-btn ${visibility === "private" ? "active" : ""}`}
-                onClick={() => {
-                  if (loggedIn === false) {
-                    setError("Sign in to create private documents");
-                    return;
-                  }
-                  setVisibility("private");
-                }}
-                title={loggedIn === false ? "Sign in required for private docs" : undefined}
-              >
-                private
-              </button>
-            </div>
-            <button
-              className="btn-primary"
-              onClick={handleCreate}
-              disabled={submitting}
-            >
-              {submitting ? "creating..." : "create"}
-            </button>
-          </div>
-        </div>
-
-        <input
-          type="text"
-          className="create-title-input"
-          placeholder="Title (optional — extracted from first # heading if blank)"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-
-        <div className="review-settings">
-          <input
-            type="number"
-            className="review-setting-input"
-            placeholder="Expected reviews (optional)"
-            value={expectedReviews}
-            onChange={(e) => setExpectedReviews(e.target.value)}
-            min="1"
-          />
-          <input
-            type="datetime-local"
-            className="review-setting-input"
-            placeholder="Review deadline (optional)"
-            value={reviewDeadline}
-            onChange={(e) => setReviewDeadline(e.target.value)}
-          />
-        </div>
-
-        <div className="tab-bar">
+      <DocEditor
+        heading="New draft"
+        draft={draft}
+        onChange={(changes) => setDraft((prev) => ({ ...prev, ...changes }))}
+        error={error}
+        privateNote={loggedIn === false ? "Sign in to make private docs." : undefined}
+        actions={
           <button
-            className={`tab ${activeTab === "source" ? "active" : ""}`}
-            onClick={() => setActiveTab("source")}
+            type="button"
+            className="btn-primary"
+            onClick={handleCreate}
+            disabled={submitting}
           >
-            source
+            {submitting ? "Publishing…" : "Publish"}
           </button>
-          <button
-            className={`tab ${activeTab === "preview" ? "active" : ""}`}
-            onClick={() => setActiveTab("preview")}
-          >
-            preview
-          </button>
-        </div>
-
-        {error && <div className="create-error">{error}</div>}
-
-        {activeTab === "source" ? (
-          <textarea
-            className="create-editor"
-            placeholder="Write your markdown here..."
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            spellCheck={false}
-          />
-        ) : (
-          <div className="create-preview">
-            {content ? (
-              <MarkdownPreview content={content} />
-            ) : (
-              <p className="preview-empty">Nothing to preview yet.</p>
-            )}
-          </div>
-        )}
-      </div>
+        }
+      />
     </>
   );
 }

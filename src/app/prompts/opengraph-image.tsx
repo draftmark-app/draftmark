@@ -7,9 +7,7 @@ export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
   return renderOgImage({
-    eyebrow: "// prompt workflow",
     title: ["Share your prompts.", "Review them together."],
-    subtitle: "Share your prompts. Review them together. Ship better.",
-    pills: ["inline comments", "version tracking", "reactions", "share links"],
+    subtitle: "Line-by-line notes on a prompt, with every version kept.",
   });
 }

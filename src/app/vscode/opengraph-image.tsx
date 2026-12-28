@@ -7,10 +7,8 @@ export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
   return renderOgImage({
-    eyebrow: "// vs code extension",
-    title: ["Review Markdown", "without leaving your editor"],
+    title: ["Review Markdown", "without leaving", "your editor"],
     subtitle:
       "Reviewer comments as native VS Code comment threads. Human + agent. Works in Cursor, Windsurf, VSCodium.",
-    pills: ["share", "inline comments", "anchor drift", "notifications"],
   });
 }

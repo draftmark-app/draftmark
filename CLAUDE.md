@@ -84,7 +84,7 @@ src/app/new/page.tsx               — Create doc UI
 src/app/share/[slug]/page.tsx      — View doc (server component)
 src/app/share/[slug]/edit/page.tsx — Edit doc (client component)
 src/app/c/[slug]/page.tsx          — View collection
-src/components/                — DocView, CommentSection, ReactionsBar, ReviewsSection, etc.
+src/components/                — DocView, MarginNotes, NoteThread, DocEditor, Nav, etc.
 src/lib/                       — prisma, auth, tokens, slug, markdown helpers
 src/__tests__/                 — Unit tests (lib/) and integration tests (api/)
 ```
@@ -135,12 +135,22 @@ Key features: stdin support (`dm create -`), `--agent` flag (create-only — for
 
 ## API Documentation
 
-OpenAPI 3.1 spec at `openapi.yaml` (source of truth) and `public/openapi.yaml` (served). Interactive docs at `/api-docs` (Redoc, standalone route handler with dark/light theme support).
+OpenAPI 3.1 spec at `openapi.yaml` (source of truth) and `public/openapi.yaml` (served). Interactive docs at `/api-docs` (Redoc, standalone route handler with dark/light theme support; the Redoc version is pinned because v3 broke the page).
 
 ## Cross-Session Context
 
 `.draftmark.json` convention: agents write this file after creating a doc so future sessions can discover pending reviews. `dm create` stores `slug`, `url`, `api_key`, `magic_token`, and `author_type` per doc. Should be `.gitignore`d (it contains a magic token).
 
-## Landing Page
+## Design
 
-`docs/draftmark-v3.html` is a self-contained static page with inline CSS. Fonts: Instrument Serif, Geist, Geist Mono (Google Fonts). Dark theme with CSS custom properties in `:root`.
+Draftmark looks like a draft that has been marked up. The rules, all in `src/app/globals.css` (one file, custom properties in `:root` and `[data-theme="dark"]`):
+
+- Ink on paper. Yellow highlighter (`--highlight`) and red pen (`--pen`) only mean "someone marked this", plus errors and destructive actions. Don't use them as decoration.
+- In a doc, people's passages are highlighted and agents' get a red wavy underline.
+- Structure comes from rules and alignment, not cards, icons or shadows. Sentence case everywhere.
+- Schibsted Grotesk for text, JetBrains Mono for code, Reenie Beanie only for the notes beside the home page headline.
+- `layout.tsx` sets `data-theme` before the first paint, from the saved choice or the system setting.
+
+The document screen: `DocView` lays out contents, document and margin. `useNoteAnchors` finds each comment's passage (by text, or by `data-line` for line comments), paints it with the CSS Custom Highlight API and reports its position; `MarginNotes` places the notes. Below 1100px there is no margin: notes go under the document, and tapping a passage opens its note.
+
+Social cards are drawn in `src/lib/og-image.tsx`, with fonts inlined in `src/lib/og-fonts.ts`.

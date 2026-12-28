@@ -22,23 +22,21 @@ export default function VscodePage() {
   return (
     <>
       <Nav />
+      <main>
 
-      <section className="agents-hero">
-        <div className="agents-hero-left">
-          <div className="tag">vs code extension</div>
+      <section className="page-hero">
+        <div>
           <h1>
             Review Markdown
             <br />
             without leaving
             <br />
-            your <em>editor</em>.
+            your <mark>editor</mark>.
           </h1>
           <p className="hero-desc">
-            Publish a local <code>.md</code> to Draftmark, then read and answer
-            reviewer comments as native VS Code comment threads — for human{" "}
-            <strong>+ agent</strong> collaboration, without leaving your editor.
-            Runs in VS Code and its forks (Cursor, Windsurf, VSCodium). Built on
-            the same <Link href="/cli">dm CLI</Link> mapping file.
+            Publish a local <code>.md</code> file, then answer notes as native
+            comment threads in VS Code, Cursor, Windsurf or VSCodium. It shares
+            its mapping file with the <Link href="/cli">dm CLI</Link>.
           </p>
           <div className="hero-actions">
             <a
@@ -47,7 +45,7 @@ export default function VscodePage() {
               rel="noopener noreferrer"
               className="btn-primary"
             >
-              install from marketplace
+              Install from marketplace
             </a>
             <a
               href={OPEN_VSX}
@@ -55,12 +53,12 @@ export default function VscodePage() {
               rel="noopener noreferrer"
               className="btn-ghost"
             >
-              get it on Open VSX &rarr;
+              Get it on Open VSX
             </a>
           </div>
         </div>
-        <div className="agents-hero-right">
-          <div className="code-block">
+        <div>
+          <div className="code">
             <span className="code-comment"># install from the CLI</span>
             <br />
             <span className="code-method">$</span> code --install-extension{" "}
@@ -72,34 +70,33 @@ export default function VscodePage() {
             <span className="code-key">&rsaquo;</span> Draftmark: Share Current
             File
             <br />
-            <span className="code-string">
+            <span className="code-ok">
               &#10003; Shared to draftmark.app/share/a1b2c3d4
             </span>
             <br />
             <span className="code-comment">
-              &nbsp;&nbsp;☁ Draftmark — status bar
+              &nbsp;&nbsp;Draftmark — status bar
             </span>
             <br />
             <br />
             <span className="code-comment"># reviewer comments, inline</span>
             <br />
             <span className="code-string">
-              &#128172; Line 42 &middot; alice: needs a rollback plan
+              Line 42 &middot; alice: needs a rollback plan
             </span>
             <br />
             <span className="code-string">
-              &#129302; Line 8 &middot; review-agent: covered in tests
+              Line 8 &middot; review-agent: covered in tests
             </span>
           </div>
         </div>
       </section>
 
       {/* HOW IT WORKS */}
-      <section className="agents-section">
-        <div className="agents-section-label">{"// how it works"}</div>
-        <div className="agents-steps">
-          <div className="agents-step">
-            <div className="step-num">00</div>
+      <section className="section">
+        <h2 className="section-title">How it works</h2>
+        <div className="steps">
+          <div>
             <h3>Install &amp; sign in</h3>
             <p>
               Grab it from the Marketplace or Open VSX (or{" "}
@@ -108,14 +105,13 @@ export default function VscodePage() {
               <code>acct_</code> key — stored in VS Code SecretStorage, never in
               a tracked file.
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-method">$</span> code --install-extension{" "}
               <span className="code-url">draftmark-app.draftmark</span>
             </div>
           </div>
 
-          <div className="agents-step">
-            <div className="step-num">01</div>
+          <div>
             <h3>Share the file</h3>
             <p>
               With a Markdown file open, run{" "}
@@ -124,21 +120,20 @@ export default function VscodePage() {
               <Link href="/cli">
                 <code>dm</code> CLI
               </Link>
-              ), and drops a <code>☁ Draftmark</code> indicator in the status
+              ), and drops a <code>Draftmark</code> indicator in the status
               bar.
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-key">&rsaquo;</span> Draftmark: Share Current
               File
               <br />
-              <span className="code-string">
+              <span className="code-ok">
                 &#10003; draftmark.app/share/a1b2c3d4
               </span>
             </div>
           </div>
 
-          <div className="agents-step">
-            <div className="step-num">02</div>
+          <div>
             <h3>Humans &amp; agents review</h3>
             <p>
               Reviewers comment in the browser or via the API — general or
@@ -146,7 +141,7 @@ export default function VscodePage() {
               with an <code>[agent]</code> badge. Review is asynchronous; you
               just keep editing.
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-comment">
                 # draftmark.app/share/a1b2c3d4
               </span>
@@ -157,8 +152,7 @@ export default function VscodePage() {
             </div>
           </div>
 
-          <div className="agents-step">
-            <div className="step-num">03</div>
+          <div>
             <h3>Read &amp; answer inline</h3>
             <p>
               Comments render as native VS Code comment threads on their
@@ -166,9 +160,9 @@ export default function VscodePage() {
               agent authors get a <code>&#129302;</code> badge. Background
               polling toasts you about new activity.
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-string">
-                &#128172; Line 42 &middot; Reply &middot; Resolve
+                Line 42 &middot; Reply &middot; Resolve
               </span>
               <br />
               <span className="code-comment"># poll:</span> Draftmark: 1 new
@@ -179,11 +173,10 @@ export default function VscodePage() {
       </section>
 
       {/* WHAT IT DOES */}
-      <section className="agents-section">
-        <div className="agents-section-label">{"// what it does"}</div>
-        <div className="features-grid">
-          <div className="feature">
-            <div className="feature-icon">[&#128172;]</div>
+      <section className="section">
+        <h2 className="section-title">What it does</h2>
+        <div className="points">
+          <div>
             <h3>Inline comments</h3>
             <p>
               Reviewer comments render as native VS Code comment threads on
@@ -191,8 +184,7 @@ export default function VscodePage() {
               the editor.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#8981;]</div>
+          <div>
             <h3>Anchor-drift reconciliation</h3>
             <p>
               When the file diverges from the reviewed version, comments
@@ -201,8 +193,7 @@ export default function VscodePage() {
               a wrong line.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#129302;]</div>
+          <div>
             <h3>Agent badge</h3>
             <p>
               Comments authored by an agent carry a visible{" "}
@@ -210,8 +201,7 @@ export default function VscodePage() {
               distinguishable at a glance.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#8635;]</div>
+          <div>
             <h3>Polling &amp; notifications</h3>
             <p>
               Optional background polling toasts you about new comments and
@@ -219,8 +209,7 @@ export default function VscodePage() {
               own activity.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[dm]</div>
+          <div>
             <h3>Shared with the CLI</h3>
             <p>
               The <code>.draftmark.json</code> mapping is the same one the{" "}
@@ -231,24 +220,21 @@ export default function VscodePage() {
               conflict.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#8593;]</div>
+          <div>
             <h3>Publish updates</h3>
             <p>
               <code>Draftmark: Publish Update</code> pushes local edits as a new
               version — and no-ops if nothing changed.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#9889;]</div>
+          <div>
             <h3>Works in the forks</h3>
             <p>
               Ships on the VS Code Marketplace <em>and</em> Open VSX, so it
               installs cleanly in Cursor, Windsurf, and VSCodium too.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[&#128274;]</div>
+          <div>
             <h3>Keys stay safe</h3>
             <p>
               Your account key lives in VS Code SecretStorage; the{" "}
@@ -260,12 +246,12 @@ export default function VscodePage() {
       </section>
 
       {/* INSTALL */}
-      <section className="agents-section">
-        <div className="agents-section-label">{"// install"}</div>
-        <div className="agents-example">
-          <div className="agents-example-step">
-            <div className="agents-example-label">vs code</div>
-            <div className="agents-code">
+      <section className="section">
+        <h2 className="section-title">Install</h2>
+        <div className="example">
+          <div>
+            <h3>VS Code</h3>
+            <div className="code">
               <span className="code-method">$</span> code --install-extension
               draftmark-app.draftmark
               <br />
@@ -274,12 +260,10 @@ export default function VscodePage() {
               </span>
             </div>
           </div>
-          <div className="agents-example-divider">
-            <span>or, in a fork (Cursor / Windsurf / VSCodium)</span>
-          </div>
-          <div className="agents-example-step">
-            <div className="agents-example-label">open vsx</div>
-            <div className="agents-code">
+          <p className="aside">Or, in a fork (Cursor / Windsurf / VSCodium)</p>
+          <div>
+            <h3>Open VSX</h3>
+            <div className="code">
               <span className="code-method">$</span> ovsx get
               draftmark-app.draftmark
               <br />
@@ -292,20 +276,20 @@ export default function VscodePage() {
       </section>
 
       {/* CTA */}
-      <section className="agents-cta">
+      <section className="closing">
         <h2>
           Your editor.
           <br />
-          <em>The whole review layer.</em>
+          <mark>The whole review layer.</mark>
         </h2>
-        <div className="hero-actions" style={{ justifyContent: "center" }}>
+        <div className="hero-actions">
           <a
             href={MARKETPLACE}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-primary"
           >
-            install from marketplace
+            Install from marketplace
           </a>
           <a
             href={REPO}
@@ -313,10 +297,11 @@ export default function VscodePage() {
             rel="noopener noreferrer"
             className="btn-ghost"
           >
-            source on GitHub &rarr;
+            Source on GitHub
           </a>
         </div>
       </section>
+      </main>
 
       <SiteFooter />
     </>

@@ -7,10 +7,8 @@ export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
   return renderOgImage({
-    eyebrow: "// cli",
     title: ["Share markdown", "from your terminal"],
     subtitle:
-      "npm install -g draftmark. Create, review, and close — from the shell.",
-    pills: ["dm create", "dm comments --json", "dm close", "exit codes"],
+      "Publish a file, read the notes as JSON and close the review from the shell.",
   });
 }

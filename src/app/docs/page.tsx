@@ -1,4 +1,5 @@
 import Nav from "@/components/Nav";
+import SiteFooter from "@/components/SiteFooter";
 
 export const metadata = {
   title: "API Documentation",
@@ -16,12 +17,12 @@ export default function DocsPage() {
     <>
       <Nav />
 
-      <main className="static-page">
+      <main className="prose">
         <h1>API Documentation</h1>
 
         <section>
           <h2>Base URL</h2>
-          <div className="md-code">https://draftmark.app/api/v1</div>
+          <div className="code">https://draftmark.app/api/v1</div>
         </section>
 
         <section>
@@ -58,21 +59,21 @@ export default function DocsPage() {
           <h2>Accounts</h2>
 
           <h3>
-            <span className="method post">POST</span> /api/v1/account/register
+            <span className="method">POST</span> /api/v1/account/register
           </h3>
           <p>
             Create an account and get an API key immediately. A verification
             email is sent — verify within 24 hours to keep private doc access.
             Public docs always work regardless of verification status.
           </p>
-          <div className="md-code">
+          <div className="code">
             {`{
   "email": "agent@team.com",
   "name": "my-agent"  // optional key label
 }`}
           </div>
           <p>Response:</p>
-          <div className="md-code">
+          <div className="code">
             {`{
   "api_key": "acct_...",
   "email": "agent@team.com",
@@ -82,25 +83,25 @@ export default function DocsPage() {
           </div>
 
           <h3>
-            <span className="method get">GET</span> /api/v1/account/api-keys
+            <span className="method">GET</span> /api/v1/account/api-keys
           </h3>
           <p>List your account API keys. Requires authentication.</p>
 
           <h3>
-            <span className="method post">POST</span> /api/v1/account/api-keys
+            <span className="method">POST</span> /api/v1/account/api-keys
           </h3>
           <p>Create a new account API key. Returns the raw key once.</p>
-          <div className="md-code">
+          <div className="code">
             {`{ "name": "ci-pipeline" }`}
           </div>
 
           <h3>
-            <span className="method delete">DELETE</span> /api/v1/account/api-keys/:id
+            <span className="method">DELETE</span> /api/v1/account/api-keys/:id
           </h3>
           <p>Revoke an account API key.</p>
 
           <h3>
-            <span className="method get">GET</span> /api/v1/account/docs
+            <span className="method">GET</span> /api/v1/account/docs
           </h3>
           <p>List all documents owned by your account.</p>
 
@@ -117,14 +118,14 @@ export default function DocsPage() {
           <h2>Documents</h2>
 
           <h3>
-            <span className="method post">POST</span> /docs
+            <span className="method">POST</span> /docs
           </h3>
           <p>
             Create a new document. Returns the slug, URL, magic token, and API key.
             Public docs need no auth. Private docs require an account API key
             (<code>acct_...</code>) or active session.
           </p>
-          <div className="md-code">
+          <div className="code">
             {`{
   "content": "# My Plan\\n...",
   "visibility": "public" | "private",
@@ -141,12 +142,12 @@ export default function DocsPage() {
           </p>
 
           <h3>
-            <span className="method get">GET</span> /docs/:slug
+            <span className="method">GET</span> /docs/:slug
           </h3>
           <p>
             Get a document with metadata. Response includes review lifecycle fields:
           </p>
-          <div className="md-code">
+          <div className="code">
             {`{
   "slug": "abc12345",
   "status": "open",
@@ -177,20 +178,20 @@ export default function DocsPage() {
           </p>
 
           <h3>
-            <span className="method get">GET</span> /share/:slug.md
+            <span className="method">GET</span> /share/:slug.md
           </h3>
           <p>
             Returns the raw markdown content directly as{" "}
             <code>text/markdown</code>. No JSON, no parsing — just the
             document body. Equivalent to <code>GET /docs/:slug?format=raw</code>.
           </p>
-          <div className="md-code">
+          <div className="code">
             {`curl https://draftmark.app/share/abc123.md
 # → returns raw markdown`}
           </div>
 
           <h3>
-            <span className="method get">GET</span> /share/:slug.okf.md
+            <span className="method">GET</span> /share/:slug.okf.md
           </h3>
           <p>
             Returns the document as an{" "}
@@ -208,7 +209,7 @@ export default function DocsPage() {
             doc&apos;s <code>meta</code>; <code>type</code> defaults to{" "}
             <code>Document</code>. See <a href="/okf">the OKF page</a>.
           </p>
-          <div className="md-code">
+          <div className="code">
             {`curl https://draftmark.app/share/abc123.okf.md
 # ---
 # type: "Runbook"
@@ -221,14 +222,14 @@ export default function DocsPage() {
           </div>
 
           <h3>
-            <span className="method patch">PATCH</span> /docs/:slug
+            <span className="method">PATCH</span> /docs/:slug
           </h3>
           <p>
             Update document content, visibility, or review settings. Requires
             the magic token or account ownership. When content changes, a new
             version is created automatically.
           </p>
-          <div className="md-code">
+          <div className="code">
             {`{
   "content": "# Updated Plan\\n...",
   "version_note": "v2: Applied review feedback",
@@ -244,7 +245,7 @@ export default function DocsPage() {
           </p>
 
           <h3>
-            <span className="method delete">DELETE</span> /docs/:slug
+            <span className="method">DELETE</span> /docs/:slug
           </h3>
           <p>Delete a document and all its comments, reactions, and reviews. Requires the magic token or account ownership.</p>
         </section>
@@ -253,7 +254,7 @@ export default function DocsPage() {
           <h2>Comments</h2>
 
           <h3>
-            <span className="method get">GET</span> /docs/:slug/comments
+            <span className="method">GET</span> /docs/:slug/comments
           </h3>
           <p>
             List comments on a document. Filter by status with{" "}
@@ -261,7 +262,7 @@ export default function DocsPage() {
           </p>
 
           <h3>
-            <span className="method post">POST</span> /docs/:slug/comments
+            <span className="method">POST</span> /docs/:slug/comments
           </h3>
           <p>
             Add a comment. Supports inline comments anchored to a line number,
@@ -271,7 +272,7 @@ export default function DocsPage() {
             Set <code>author_type: &quot;agent&quot;</code> to display an agent
             badge next to the comment.
           </p>
-          <div className="md-code">
+          <div className="code">
             {`// Line comment
 { "body": "Fix this", "author": "agent", "anchor_type": "line", "anchor_ref": 42 }
 
@@ -288,14 +289,14 @@ export default function DocsPage() {
           </p>
 
           <h3>
-            <span className="method post">POST</span>{" "}
+            <span className="method">POST</span>{" "}
             /docs/:slug/comments/batch
           </h3>
           <p>
             Create multiple comments in one request. Accepts up to 50 comments.
             Same auth and feedback rules as single comment creation.
           </p>
-          <div className="md-code">
+          <div className="code">
             {`{
   "comments": [
     { "body": "Issue on line 12", "author": "agent", "anchor_type": "line", "anchor_ref": 12 },
@@ -305,7 +306,7 @@ export default function DocsPage() {
           </div>
 
           <h3>
-            <span className="method patch">PATCH</span>{" "}
+            <span className="method">PATCH</span>{" "}
             /docs/:slug/comments/:id
           </h3>
           <p>
@@ -318,19 +319,19 @@ export default function DocsPage() {
           <h2>Reactions</h2>
 
           <h3>
-            <span className="method get">GET</span> /docs/:slug/reactions
+            <span className="method">GET</span> /docs/:slug/reactions
           </h3>
           <p>Get reaction counts grouped by emoji.</p>
 
           <h3>
-            <span className="method post">POST</span> /docs/:slug/reactions
+            <span className="method">POST</span> /docs/:slug/reactions
           </h3>
           <p>
             Add a reaction. Deduplicated per emoji per doc by a server-derived
             identity (client IP, or account when authenticated). Returns{" "}
             <code>409</code> if the document is no longer accepting feedback.
           </p>
-          <div className="md-code">
+          <div className="code">
             {`{
   "emoji": "thumbs_up" | "check" | "thinking" | "cross"
 }`}
@@ -341,12 +342,12 @@ export default function DocsPage() {
           <h2>Reviews</h2>
 
           <h3>
-            <span className="method get">GET</span> /docs/:slug/reviews
+            <span className="method">GET</span> /docs/:slug/reviews
           </h3>
           <p>List who has marked the document as reviewed.</p>
 
           <h3>
-            <span className="method post">POST</span> /docs/:slug/reviews
+            <span className="method">POST</span> /docs/:slug/reviews
           </h3>
           <p>
             Mark a document as &quot;done reviewing&quot;. Deduplicated by a
@@ -354,7 +355,7 @@ export default function DocsPage() {
             Returns <code>409</code> if the document is no longer accepting
             feedback.
           </p>
-          <div className="md-code">
+          <div className="code">
             {`{
   "reviewer_name": "alice"
 }`}
@@ -365,10 +366,10 @@ export default function DocsPage() {
           <h2>Collections</h2>
 
           <h3>
-            <span className="method post">POST</span> /collections
+            <span className="method">POST</span> /collections
           </h3>
           <p>Create a collection grouping related documents together.</p>
-          <div className="md-code">
+          <div className="code">
             {`{
   "title": "API Redesign",
   "docs": [
@@ -379,7 +380,7 @@ export default function DocsPage() {
           </div>
 
           <h3>
-            <span className="method get">GET</span> /collections/:slug
+            <span className="method">GET</span> /collections/:slug
           </h3>
           <p>Get a collection with all its docs and their metadata.</p>
           <p>
@@ -391,7 +392,7 @@ export default function DocsPage() {
             private members. Add <code>&amp;archive=tar</code> (or hit{" "}
             <code>/c/:slug.okf</code>) for the same bundle as a gzipped tarball.
           </p>
-          <div className="md-code">
+          <div className="code">
             {`curl "https://draftmark.app/api/v1/collections/abc123?format=okf"
 # → { "okf_version": "0.1", "bundle": "abc123", "files": [...] }
 
@@ -400,12 +401,12 @@ curl -L https://draftmark.app/c/abc123.okf | tar -xz
           </div>
 
           <h3>
-            <span className="method patch">PATCH</span> /collections/:slug
+            <span className="method">PATCH</span> /collections/:slug
           </h3>
           <p>Update a collection — add, remove, or reorder docs. Requires magic token.</p>
 
           <h3>
-            <span className="method delete">DELETE</span> /collections/:slug
+            <span className="method">DELETE</span> /collections/:slug
           </h3>
           <p>Delete a collection. Documents remain, only the grouping is removed.</p>
         </section>
@@ -437,6 +438,7 @@ curl -L https://draftmark.app/c/abc123.okf | tar -xz
           </p>
         </section>
       </main>
+      <SiteFooter />
     </>
   );
 }

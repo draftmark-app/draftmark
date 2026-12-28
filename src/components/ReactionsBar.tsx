@@ -11,10 +11,11 @@ const EMOJI_MAP: Record<string, string> = {
 
 type Props = {
   slug: string;
+  canReact: boolean;
   authToken?: string;
 };
 
-export default function ReactionsBar({ slug, authToken }: Props) {
+export default function ReactionsBar({ slug, canReact, authToken }: Props) {
   const [counts, setCounts] = useState<Record<string, number>>({
     thumbs_up: 0,
     check: 0,
@@ -78,19 +79,20 @@ export default function ReactionsBar({ slug, authToken }: Props) {
   };
 
   return (
-    <div className="reactions-bar">
+    <div className="reactions" role="group" aria-label="Reactions">
       {Object.entries(EMOJI_MAP).map(([key, emoji]) => (
         <button
           key={key}
-          className={`reaction-btn ${reacted.has(key) ? "reacted" : ""}`}
+          type="button"
+          className="reaction"
+          aria-pressed={reacted.has(key)}
+          aria-label={`${key.replace("_", " ")}, ${counts[key]}`}
           onClick={() => handleReact(key)}
-          disabled={loading || reacted.has(key)}
+          disabled={!canReact || loading || reacted.has(key)}
           title={key.replace("_", " ")}
         >
-          <span className="reaction-emoji">{emoji}</span>
-          {counts[key] > 0 && (
-            <span className="reaction-count">{counts[key]}</span>
-          )}
+          {emoji}
+          {counts[key] > 0 && <span>{counts[key]}</span>}
         </button>
       ))}
     </div>

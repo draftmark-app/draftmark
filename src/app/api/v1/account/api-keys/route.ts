@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
   const name = body?.name || "default";
 
   const rawKey = generateAccountApiKey();
-  await prisma.accountApiKey.create({
+  const key = await prisma.accountApiKey.create({
     data: {
       userId: user.id,
       name,
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
   });
 
   return NextResponse.json(
-    { api_key: rawKey, name },
+    { id: key.id, api_key: rawKey, name },
     { status: 201 }
   );
 }

@@ -7,10 +7,8 @@ export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
   return renderOgImage({
-    eyebrow: "// open knowledge format",
     title: ["Markdown your", "agents can read"],
     subtitle:
-      "Export docs and collections as OKF bundles — git-native, consumable by any agent.",
-    pills: [".okf.md", "?format=okf", "concept docs", "no vendor lock-in"],
+      "Export docs and collections as Open Knowledge Format, readable by any agent.",
   });
 }

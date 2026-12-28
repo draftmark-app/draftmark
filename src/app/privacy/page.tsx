@@ -1,4 +1,5 @@
 import Nav from "@/components/Nav";
+import SiteFooter from "@/components/SiteFooter";
 
 export const metadata = {
   title: "Privacy Policy",
@@ -11,7 +12,7 @@ export default function PrivacyPage() {
     <>
       <Nav />
 
-      <main className="static-page">
+      <main className="prose">
         <h1>Privacy Policy</h1>
         <p className="page-updated">Last updated: March 2026</p>
 
@@ -80,6 +81,7 @@ export default function PrivacyPage() {
           <a href="mailto:hello@draftmark.app">hello@draftmark.app</a>.
         </p>
       </main>
+      <SiteFooter />
     </>
   );
 }

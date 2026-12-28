@@ -34,7 +34,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="toast-container">
+      <div className="toasts" role="status">
         {toasts.map((t) => (
           <ToastItem key={t.id} toast={t} onDone={removeToast} />
         ))}
@@ -59,7 +59,7 @@ function ToastItem({ toast, onDone }: { toast: Toast; onDone: (id: number) => vo
   }, [exiting, onDone, toast.id]);
 
   return (
-    <div className={`toast ${exiting ? "toast-exit" : ""}`}>
+    <div className="toast" data-leaving={exiting || undefined}>
       {toast.message}
     </div>
   );

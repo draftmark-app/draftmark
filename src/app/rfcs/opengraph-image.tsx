@@ -7,9 +7,7 @@ export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
   return renderOgImage({
-    eyebrow: "// async review",
     title: ["Write the proposal.", "Get the sign-off."],
-    subtitle: "Write the proposal. Get the sign-off. Move on.",
-    pills: ["review deadlines", "Mermaid diagrams", "review tracking", "threads"],
+    subtitle: "Async review with a deadline, a reviewer count and notes on exact lines.",
   });
 }

@@ -10,7 +10,14 @@ function subscribeToStorage(onChange: () => void) {
   return () => window.removeEventListener("storage", onChange);
 }
 
-export function useReviewerName() {
+export type Reviewer = {
+  name: string;
+  setName: (value: string) => void;
+  /** Remember the name for next time. */
+  persistName: (value: string) => void;
+};
+
+export function useReviewerName(): Reviewer {
   const searchParams = useSearchParams();
   const storedName = useSyncExternalStore(
     subscribeToStorage,

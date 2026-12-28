@@ -17,14 +17,14 @@ export default function OkfPage() {
   return (
     <>
       <Nav />
+      <main>
 
-      <section className="agents-hero">
-        <div className="agents-hero-left">
-          <div className="tag">open knowledge format</div>
+      <section className="page-hero">
+        <div>
           <h1>
             Markdown your
             <br />
-            agents can <em>read</em>.
+            agents can <mark>read</mark>.
           </h1>
           <p className="hero-desc">
             <a
@@ -34,12 +34,10 @@ export default function OkfPage() {
             >
               OKF
             </a>{" "}
-            is Google Cloud&apos;s open, vendor-neutral spec for representing
-            knowledge as a directory of markdown files with YAML frontmatter —
-            git-native, no SDK, consumable by any agent. Draftmark speaks it:
-            export any doc as an OKF <em>concept document</em>, or any
-            collection as an OKF <em>bundle</em>. Same markdown you already
-            share, now in a format any agent framework can traverse.
+            is an open spec from Google Cloud for keeping knowledge as a folder of
+            markdown files with YAML frontmatter. Draftmark exports any doc, or a
+            whole collection, in that format, so the markdown you already share
+            works in any agent framework that reads it.
           </p>
           <div className="hero-actions">
             <a
@@ -48,15 +46,15 @@ export default function OkfPage() {
               rel="noopener noreferrer"
               className="btn-primary"
             >
-              read the OKF spec
+              Read the OKF spec
             </a>
             <Link href="/docs" className="btn-ghost">
-              read the API docs &rarr;
+              Read the API docs
             </Link>
           </div>
         </div>
-        <div className="agents-hero-right">
-          <div className="code-block">
+        <div>
+          <div className="code">
             <span className="code-comment"># any doc → an OKF concept document</span>
             <br />
             <span className="code-method">$</span>{" "}
@@ -94,11 +92,10 @@ export default function OkfPage() {
       </section>
 
       {/* WHAT IS OKF */}
-      <section className="agents-section">
-        <div className="agents-section-label">{"// what is OKF"}</div>
-        <div className="features-grid">
-          <div className="feature">
-            <div className="feature-icon">[md]</div>
+      <section className="section">
+        <h2 className="section-title">What is OKF</h2>
+        <div className="points">
+          <div>
             <h3>The &quot;LLM wiki&quot; pattern</h3>
             <p>
               LLMs work better with a curated, linked, maintainable library of
@@ -107,8 +104,7 @@ export default function OkfPage() {
               already do — into one portable standard.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[type]</div>
+          <div>
             <h3>One required field</h3>
             <p>
               A concept document needs only a <code>type</code> — a free string
@@ -117,8 +113,7 @@ export default function OkfPage() {
               <code>tags</code>) is optional. Consumers tolerate anything.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[git]</div>
+          <div>
             <h3>Git-native</h3>
             <p>
               A bundle is just a directory of <code>.md</code> files. Commit it,
@@ -126,8 +121,7 @@ export default function OkfPage() {
               proprietary export format to reverse-engineer later.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[∅]</div>
+          <div>
             <h3>No vendor lock-in</h3>
             <p>
               Plain markdown plus YAML — parseable by any LLM or agent
@@ -139,11 +133,10 @@ export default function OkfPage() {
       </section>
 
       {/* HOW DRAFTMARK PRODUCES IT */}
-      <section className="agents-section">
-        <div className="agents-section-label">{"// how Draftmark produces it"}</div>
-        <div className="agents-steps">
-          <div className="agents-step">
-            <div className="step-num">00</div>
+      <section className="section">
+        <h2 className="section-title">How Draftmark produces it</h2>
+        <div className="steps">
+          <div>
             <h3>A doc becomes a concept</h3>
             <p>
               Add <code>.okf.md</code> to any share URL — or{" "}
@@ -153,7 +146,7 @@ export default function OkfPage() {
               <code>type</code>, <code>description</code>, and <code>tags</code>{" "}
               come from the doc&apos;s <code>meta</code>.
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-method">$</span>{" "}
               <span className="code-url">curl draftmark.app/share/a1b2c3d4.okf.md</span>
               <br />
@@ -164,8 +157,7 @@ export default function OkfPage() {
             </div>
           </div>
 
-          <div className="agents-step">
-            <div className="step-num">01</div>
+          <div>
             <h3>A collection becomes a bundle</h3>
             <p>
               Ask a <Link href="/docs">collection</Link> for{" "}
@@ -179,7 +171,7 @@ export default function OkfPage() {
               <code>/c/&#123;slug&#125;.okf</code> for a gzipped tarball you can{" "}
               <code>tar -xz</code> straight into a repo.
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-method">$</span> curl
               &quot;draftmark.app/api/v1/collections/sales?format=okf&quot;
               <br />
@@ -197,8 +189,7 @@ export default function OkfPage() {
             </div>
           </div>
 
-          <div className="agents-step">
-            <div className="step-num">02</div>
+          <div>
             <h3>Private stays private</h3>
             <p>
               Anonymous exports include public docs only. A collection owner —
@@ -206,7 +197,7 @@ export default function OkfPage() {
               members too. Nothing leaks that the caller couldn&apos;t already
               read with the doc&apos;s own credential.
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-comment"># public docs only</span>
               <br />
               <span className="code-method">$</span> curl
@@ -220,8 +211,7 @@ export default function OkfPage() {
             </div>
           </div>
 
-          <div className="agents-step">
-            <div className="step-num">03</div>
+          <div>
             <h3>Any agent consumes it</h3>
             <p>
               The output is plain markdown. Feed a concept doc into a prompt,
@@ -229,7 +219,7 @@ export default function OkfPage() {
               repo your agents already read. Nothing about it is
               Draftmark-specific.
             </p>
-            <div className="agents-code">
+            <div className="code">
               <span className="code-method">$</span> curl -L
               draftmark.app/c/sales.okf \
               <br />
@@ -244,11 +234,10 @@ export default function OkfPage() {
       </section>
 
       {/* THE MAPPING */}
-      <section className="agents-section">
-        <div className="agents-section-label">{"// the mapping"}</div>
-        <div className="features-grid">
-          <div className="feature">
-            <div className="feature-icon">[→]</div>
+      <section className="section">
+        <h2 className="section-title">The mapping</h2>
+        <div className="points">
+          <div>
             <h3>Collection → bundle</h3>
             <p>
               A collection is a directory of concepts. Its title heads the
@@ -256,16 +245,14 @@ export default function OkfPage() {
               listing.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[→]</div>
+          <div>
             <h3>Doc → concept document</h3>
             <p>
               Each doc becomes one <code>concepts/&#123;slug&#125;.md</code> with
               synthesized frontmatter and its markdown body, untouched.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[→]</div>
+          <div>
             <h3>meta → frontmatter</h3>
             <p>
               <code>meta.type</code>, <code>meta.description</code>, and{" "}
@@ -273,8 +260,7 @@ export default function OkfPage() {
               <code>type</code> defaults to <code>Document</code>.
             </p>
           </div>
-          <div className="feature">
-            <div className="feature-icon">[→]</div>
+          <div>
             <h3>share URL → resource</h3>
             <p>
               The canonical share link becomes the concept&apos;s{" "}
@@ -286,15 +272,15 @@ export default function OkfPage() {
       </section>
 
       {/* CTA */}
-      <section className="agents-cta">
+      <section className="closing">
         <h2>
           Curated markdown,
           <br />
-          <em>portable knowledge.</em>
+          <mark>portable knowledge.</mark>
         </h2>
-        <div className="hero-actions" style={{ justifyContent: "center" }}>
+        <div className="hero-actions">
           <Link href="/new" className="btn-primary">
-            create a doc
+            Create a doc
           </Link>
           <a
             href="https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md"
@@ -302,10 +288,11 @@ export default function OkfPage() {
             rel="noopener noreferrer"
             className="btn-ghost"
           >
-            read the OKF spec &rarr;
+            Read the OKF spec
           </a>
         </div>
       </section>
+      </main>
 
       <SiteFooter />
     </>

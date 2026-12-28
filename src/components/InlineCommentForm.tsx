@@ -2,87 +2,81 @@
 
 import { useState } from "react";
 import { useToast } from "./Toast";
+import type { NoteContext } from "./NoteThread";
 
-type Props = {
-  slug: string;
-  lineNumber: number;
-  reviewerName: string;
-  setReviewerName: (name: string) => void;
-  persistReviewerName: (name: string) => void;
-  onPosted: () => void;
-  onCancel: () => void;
-  authToken?: string;
-};
+type Anchor =
+  | { anchor_type: "line"; anchor_ref: number }
+  | { anchor_type: "selection"; anchor_text: string };
 
+/** Leave a note on one line or on a selected passage. */
 export default function InlineCommentForm({
-  slug,
-  lineNumber,
-  reviewerName,
-  setReviewerName,
-  persistReviewerName,
-  onPosted,
-  onCancel,
-  authToken,
-}: Props) {
+  anchor,
+  context: { comments, reviewer },
+  onDone,
+}: {
+  anchor: Anchor;
+  context: NoteContext;
+  onDone: () => void;
+}) {
   const [body, setBody] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [sending, setSending] = useState(false);
   const { showToast } = useToast();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!body.trim()) return;
-
-    setSubmitting(true);
-    const tokenParam = authToken ? `?token=${encodeURIComponent(authToken)}` : "";
-    const res = await fetch(`/api/v1/docs/${slug}/comments${tokenParam}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        body: body.trim(),
-        author: reviewerName.trim() || undefined,
-        anchor_type: "line",
-        anchor_ref: lineNumber,
-      }),
+    setSending(true);
+    const result = await comments.post({
+      ...anchor,
+      body: body.trim(),
+      author: reviewer.name.trim() || undefined,
     });
-
-    if (res.ok) {
-      persistReviewerName(reviewerName);
-      onPosted();
-      showToast("comment posted");
-    }
-    setSubmitting(false);
+    setSending(false);
+    if (!result.ok) return showToast(result.error);
+    reviewer.persistName(reviewer.name);
+    showToast("Note posted");
+    onDone();
   }
 
   return (
-    <form onSubmit={handleSubmit} className="inline-comment-form">
-      <div className="inline-comment-form-header">
-        <span className="doc-view-inline-anchor">line {lineNumber}</span>
-        <button type="button" className="inline-comment-cancel" onClick={onCancel}>
-          cancel
-        </button>
-      </div>
-      <input
-        type="text"
-        value={reviewerName}
-        onChange={(e) => setReviewerName(e.target.value)}
-        placeholder="name (optional)"
-        className="comment-author-input"
-      />
+    <form onSubmit={handleSubmit} className="note-form">
       <textarea
+        className="input"
+        aria-label={
+          anchor.anchor_type === "line"
+            ? `Note on line ${anchor.anchor_ref}`
+            : "Note on the selected text"
+        }
+        placeholder={
+          anchor.anchor_type === "line"
+            ? `Note on line ${anchor.anchor_ref}`
+            : "What about this part?"
+        }
+        rows={3}
         value={body}
         onChange={(e) => setBody(e.target.value)}
-        placeholder="comment on this line..."
-        className="comment-textarea"
-        rows={2}
         autoFocus
       />
-      <button
-        type="submit"
-        className="btn-primary comment-submit"
-        disabled={submitting || !body.trim()}
-      >
-        {submitting ? "posting..." : "post"}
-      </button>
+      <input
+        type="text"
+        className="input"
+        aria-label="Your name (optional)"
+        placeholder="Your name (optional)"
+        value={reviewer.name}
+        onChange={(e) => reviewer.setName(e.target.value)}
+      />
+      <div className="note-form-actions">
+        <button
+          type="submit"
+          className="btn-primary btn-small"
+          disabled={sending || !body.trim()}
+        >
+          {sending ? "Posting…" : "Post note"}
+        </button>
+        <button type="button" className="text-btn" onClick={onDone}>
+          Cancel
+        </button>
+      </div>
     </form>
   );
 }

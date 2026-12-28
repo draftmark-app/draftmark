@@ -1,45 +1,21 @@
 "use client";
 
-import { useState, useCallback, useMemo } from "react";
+import { useState, useMemo } from "react";
 import InlineCommentForm from "./InlineCommentForm";
-import CommentMarkdown from "./CommentMarkdown";
-
-type InlineComment = {
-  id: string;
-  body: string;
-  author: string;
-  author_type: string;
-  anchor_ref: number | null;
-  doc_version: number | null;
-  status: string;
-  created_at: string;
-};
+import NoteThread, { type NoteContext } from "./NoteThread";
+import type { Thread } from "@/lib/useComments";
 
 type Props = {
   content: string;
-  slug: string;
-  currentVersion: number;
-  inlineComments: InlineComment[];
-  reviewerName: string;
-  setReviewerName: (name: string) => void;
-  persistReviewerName: (name: string) => void;
-  onCommentPosted: () => void;
-  authToken?: string;
+  context: NoteContext;
+  /** Line notes to show under their line. Empty when the margin shows them. */
+  threads: Thread[];
 };
 
-export default function LineNumberedMarkdown({
-  content,
-  slug,
-  currentVersion,
-  inlineComments,
-  reviewerName,
-  setReviewerName,
-  persistReviewerName,
-  onCommentPosted,
-  authToken,
-}: Props) {
+/** The markdown itself, with line numbers. Click a line to leave a note on it. */
+export default function LineNumberedMarkdown({ content, context, threads }: Props) {
   const [activeLine, setActiveLine] = useState<number | null>(null);
-  const lines = content.split("\n");
+  const lines = useMemo(() => content.split("\n"), [content]);
 
   const codeBlockLines = useMemo(() => {
     const inCode = new Set<number>();
@@ -55,74 +31,58 @@ export default function LineNumberedMarkdown({
     return inCode;
   }, [lines]);
 
-  const handleLineClick = useCallback((lineNum: number) => {
-    setActiveLine((prev) => (prev === lineNum ? null : lineNum));
-  }, []);
+  const threadsByLine = useMemo(() => {
+    const map = new Map<number, Thread[]>();
+    for (const thread of threads) {
+      const line = thread.root.anchor_ref;
+      if (line == null) continue;
+      map.set(line, [...(map.get(line) ?? []), thread]);
+    }
+    return map;
+  }, [threads]);
 
-  const commentsForLine = (lineNum: number) =>
-    inlineComments.filter((c) => c.anchor_ref === lineNum);
+  function toggleLine(lineNum: number) {
+    // Selecting text to copy it is not a request to comment.
+    if (!context.canComment || !window.getSelection()?.isCollapsed) return;
+    setActiveLine((prev) => (prev === lineNum ? null : lineNum));
+  }
 
   return (
-    <div className="lined-content">
+    <div className="source" data-can-comment={context.canComment || undefined}>
       {lines.map((line, i) => {
         const lineNum = i + 1;
-        const lineComments = commentsForLine(lineNum);
-        const hasComments = lineComments.length > 0;
-
+        const text = (
+          <FormattedLine line={line} inCodeBlock={codeBlockLines.has(lineNum)} />
+        );
         return (
           <div key={lineNum}>
             <div
-              id={`line-${lineNum}`}
-              className={`lined-row ${hasComments ? "has-comments" : ""} ${activeLine === lineNum ? "active" : ""}`}
-              onClick={() => handleLineClick(lineNum)}
+              className="source-line"
+              data-line={lineNum}
+              data-active={activeLine === lineNum || undefined}
+              onClick={() => toggleLine(lineNum)}
             >
-              <span className="line-number">{lineNum}</span>
-              <span className="line-content">
-                <FormattedLine line={line} inCodeBlock={codeBlockLines.has(lineNum)} />
-              </span>
-              {hasComments && (
-                <span className="line-comment-count">
-                  {lineComments.length}
-                </span>
+              {context.canComment ? (
+                <button
+                  type="button"
+                  className="line-number"
+                  aria-label={`Leave a note on line ${lineNum}`}
+                >
+                  {lineNum}
+                </button>
+              ) : (
+                <span className="line-number">{lineNum}</span>
               )}
+              <span className="line-text">{text}</span>
             </div>
-
-            {/* Show existing inline comments */}
-            {(activeLine === lineNum || hasComments) &&
-              lineComments.map((c) => (
-                <div key={c.id} className="inline-comment">
-                  <div className="inline-comment-header">
-                    <span className="comment-author">{c.author}</span>
-                    {c.author_type === "agent" && (
-                      <span className="badge-agent">agent</span>
-                    )}
-                    {c.status !== "open" && (
-                      <span className="comment-tag">{c.status}</span>
-                    )}
-                    {c.doc_version != null && (
-                      <span className={`inline-comment-version${c.doc_version < currentVersion ? " comment-version-stale" : ""}`}>
-                        v{c.doc_version}
-                      </span>
-                    )}
-                  </div>
-                  <div className="inline-comment-body"><CommentMarkdown content={c.body} /></div>
-                </div>
-              ))}
-
-            {/* Inline comment form */}
+            {threadsByLine.get(lineNum)?.map((thread) => (
+              <NoteThread key={thread.root.id} thread={thread} context={context} />
+            ))}
             {activeLine === lineNum && (
               <InlineCommentForm
-                slug={slug}
-                lineNumber={lineNum}
-                reviewerName={reviewerName}
-                setReviewerName={setReviewerName}
-                persistReviewerName={persistReviewerName}
-                authToken={authToken}
-                onPosted={() => {
-                  setActiveLine(null);
-                  onCommentPosted();
-                }}
-                onCancel={() => setActiveLine(null)}
+                anchor={{ anchor_type: "line", anchor_ref: lineNum }}
+                context={context}
+                onDone={() => setActiveLine(null)}
               />
             )}
           </div>

@@ -12,9 +12,7 @@ export const metadata = {
   },
 };
 
-const EXAMPLE_CONTENT = `# API Redesign Proposal
-
-This document outlines the planned changes to our v2 API, including breaking changes and migration paths.
+const EXAMPLE_CONTENT = `This document outlines the planned changes to our v2 API, including breaking changes and migration paths.
 
 ## Current State
 
@@ -86,27 +84,17 @@ export default function ExamplePage() {
   return (
     <>
       <Nav />
-      <div className="doc-view">
-        <div className="doc-view-header">
-          <div className="doc-view-title-row">
-            <h1 className="doc-view-title">API Redesign Proposal</h1>
-            <span className="badge badge-public">public</span>
-          </div>
-          <div className="doc-view-meta">
-            <span>example document</span>
-          </div>
-        </div>
-
-        <div className="stats-bar">
-          <span>12 views</span>
-          <span>2 comments</span>
-          <span>1 review</span>
-        </div>
-
-        <div className="doc-view-body">
+      <main className="sheet">
+        <div className="sheet-doc">
+          <header className="doc-header">
+            <h1>API Redesign Proposal</h1>
+            <p className="doc-facts">
+              <span>An example of how Draftmark renders markdown</span>
+            </p>
+          </header>
           <MarkdownPreview content={EXAMPLE_CONTENT} />
         </div>
-      </div>
+      </main>
     </>
   );
 }
