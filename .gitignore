@@ -36,6 +36,7 @@ yarn-error.log*
 
 # deployment config (contains server-specific details)
 config/deploy.yml
+config/cloudflare.json
 .kamal/secrets
 .env.kamal
 
@@ -48,6 +49,9 @@ next-env.d.ts
 
 /src/generated/
 /prisma/d1/schema.prisma
+
+# private notes for this checkout
+CLAUDE.local.md
 
 # draftmark agent context
 .draftmark.json

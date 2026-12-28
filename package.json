@@ -16,11 +16,12 @@
     "test:server:workers": "npm run d1:migrate:test && export WORKERS_TEST=1 JWT_SECRET=test-jwt-secret-for-vitest NEXT_PUBLIC_BASE_URL=http://localhost:3333 && npm run build:vinext && npm run start:vinext -- --port 3333 --strictPort",
     "test:integration:workers": "vitest run --project integration-workers",
     "d1:migrate:test": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --local --dir prisma/d1/migrations",
+    "d1:migrate:dev": "cf d1 migrations apply 00000000-0000-4000-8000-000000000001 --local --dir prisma/d1/migrations",
     "d1:generate": "node scripts/d1-schema.mjs && prisma generate --schema prisma/d1/schema.prisma",
-    "dev:vinext": "npm run d1:generate && vite dev --port 3001",
+    "dev:vinext": "npm run d1:generate && npm run d1:migrate:dev && vite dev --port 3333",
     "build:vinext": "npm run d1:generate && vite build",
     "start:vinext": "vite preview",
-    "deploy:workers": "export NEXT_PUBLIC_BASE_URL=https://draftmark.app && npm run build:vinext && cf d1 migrations apply e24a80d2-6f3f-4cc4-87ba-aacb2619e0d1 --dir prisma/d1/migrations && cf deploy --prebuilt --mode production"
+    "deploy:workers": "node scripts/deploy-workers.mjs"
   },
   "dependencies": {
     "@prisma/adapter-d1": "7.4.2",

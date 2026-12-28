@@ -1,0 +1,8 @@
+{
+  "name": "draftmark",
+  "domain": "docs.example.com",
+  "emailDomain": "example.com",
+  "databaseId": "YOUR_D1_DATABASE_ID",
+  "previewDatabaseId": "YOUR_PREVIEW_D1_DATABASE_ID",
+  "region": "aws:eu-central-1"
+}

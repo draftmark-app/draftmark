@@ -1,5 +1,9 @@
 import { deliver } from "./email-transport";
 
+function sender(name: "login" | "notifications"): string {
+  return `${name}@${process.env.EMAIL_DOMAIN || "draftmark.app"}`;
+}
+
 async function sendEmail(
   to: string,
   from: string,
@@ -20,7 +24,7 @@ export async function sendMagicLinkEmail(
 ): Promise<void> {
   await sendEmail(
     email,
-    "login@draftmark.app",
+    sender("login"),
     "Your login link for Draftmark",
     `
         <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">
@@ -48,7 +52,7 @@ export async function sendCommentNotificationEmail(
   const title = opts.docTitle?.trim() || "your document";
   await sendEmail(
     email,
-    "notifications@draftmark.app",
+    sender("notifications"),
     `New feedback on "${title}"`,
     `
         <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">
@@ -76,7 +80,7 @@ export async function sendReplyConfirmationEmail(
   const title = opts.docTitle?.trim() || "a document";
   await sendEmail(
     email,
-    "notifications@draftmark.app",
+    sender("notifications"),
     "Confirm reply notifications on Draftmark",
     `
         <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">
@@ -105,7 +109,7 @@ export async function sendReplyNotificationEmail(
   const title = opts.docTitle?.trim() || "a document";
   await sendEmail(
     email,
-    "notifications@draftmark.app",
+    sender("notifications"),
     `New reply on "${title}"`,
     `
         <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">

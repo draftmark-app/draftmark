@@ -35,7 +35,7 @@ MVP complete. All core features implemented.
 ## Tech Stack
 
 - **Framework:** Next.js (Node)
-- **Database:** PostgreSQL (via Docker, port 5434)
+- **Database:** Cloudflare D1 in production; PostgreSQL for local dev and self-hosting (via Docker, port 5434)
 - **ORM:** Prisma v7 with `@prisma/adapter-pg` (driver adapters required in v7)
 - **Markdown rendering:** react-markdown + remark-gfm + rehype-highlight
 - **Diagrams:** Mermaid.js (client-side, lazy loaded)
@@ -58,14 +58,14 @@ npm test                        # Run all tests
 
 ## Cloudflare Workers build
 
-The app has two builds from one codebase: `npm run build:vinext` (Cloudflare Workers with vinext, D1; **what draftmark.app runs since 2026-12-28**) and `next build` (Docker/Kamal, Postgres; for self-hosting).
+The app has two builds from one codebase: `npm run build:vinext` (Cloudflare Workers with vinext, D1; **what draftmark.app runs**) and `next build` (Docker/Kamal, Postgres; for self-hosting). Full guide: `docs/CLOUDFLARE.md`.
 
-- **Deploy production:** `npm run deploy:workers`. It builds, applies D1 migrations, then deploys. `kamal deploy` no longer changes draftmark.app.
+- **Deploy production:** `npm run deploy:workers` from an up-to-date `main`, run on a maintainer's machine. It builds, applies D1 migrations, then deploys. `kamal deploy` does not change draftmark.app.
 - **Undo a bad release:** `npx wrangler rollback --name draftmark`. Data in D1 is not rolled back.
-- **Go back to the old server** (Hetzner, kept in maintenance mode with its data as of the switch): delete the `draftmark.app/*` Worker route, then `kamal app live`. Anything written to D1 since the switch has to be copied back by hand.
+- **This repository is public.** Anything specific to one installation goes in `config/cloudflare.json` or `config/deploy.yml` (both ignored by git), with a placeholder in the matching `.example` file.
 
 - `x.workers.ts` next to `x.ts` replaces it in the Workers build (`vite.config.ts`). Used for the Prisma client, the rate-limit store and email (Plunk on Node, Cloudflare Email Sending on Workers).
-- `cloudflare.config.ts` defines the Worker, its D1 databases (production, preview, test) and the `RateLimiter` Durable Object (`cloudflare/rate-limiter.ts`).
+- `cloudflare.config.ts` defines the Worker, its D1 databases and the `RateLimiter` Durable Object (`cloudflare/rate-limiter.ts`). It reads IDs and domains from `config/cloudflare.json`; without that file it only builds for this machine.
 - Edit only `prisma/schema.prisma`; `npm run d1:generate` derives the D1 schema. Schema changes also need a SQL file in `prisma/d1/migrations`.
 - Atomic writes: `prisma.$transaction([...])` with only `createMany`/`updateMany`/`deleteMany`. Anything else throws on D1 (`src/lib/d1-adapter.ts`).
 - Work that runs after the response must use `after()`; Workers cancels unawaited promises.
