@@ -57,8 +57,10 @@ export default function PrivacyPage() {
 
         <h2>Public content &amp; search engines</h2>
         <p>
-          Public documents are indexed by search engines via our sitemap and
-          SEO landing pages. If you delete a public document or change it to
+          Public documents from accounts with a confirmed email can be indexed
+          by search engines, through our sitemap and a public page for each
+          document. Documents created without an account are kept out of search
+          engines. If you delete a public document or change it to
           private, we remove it from our sitemap immediately. However, search
           engine caches may retain content for some time after deletion.
         </p>

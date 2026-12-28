@@ -104,6 +104,8 @@ Base: `/api/v1`. Auth via `Authorization: Bearer {api_key}` for read ops on priv
 
 **Links need an account:** creating, editing or importing a doc with links to other websites, or posting them in a comment on a public doc, needs an account with a confirmed email (401 anonymous, 403 unconfirmed). `src/lib/web-links.ts` finds the links with the same parser that renders docs; `checkWebLinks` in `src/lib/auth.ts` holds the rule. Any new way to write doc or comment text must call it. Comments on private docs are exempt: only invited people can see them. New accounts from throwaway email services are refused (`src/lib/disposable-email.ts`, off unless `DISPOSABLE_EMAIL_LIST_URL` is set).
 
+**Search engines:** only `/public/{seoSlug}` pages of docs owned by a confirmed account are indexable, and listed in the sitemap. `/share`, `/c` and all anonymous docs stay `noindex`.
+
 Key endpoints:
 - `POST /docs` — Create doc (accepts content, visibility, expected_reviews, review_deadline, meta)
 - `GET /docs/:slug` — Get doc with metadata (includes computed fields: review_complete, review_expired, accepting_feedback). Owner-only fields (meta, views_count) require `?token=` magic_token. Supports `?format=raw` to return raw markdown as `text/markdown`.

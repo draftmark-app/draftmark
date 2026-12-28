@@ -37,8 +37,8 @@ export default function TermsPage() {
         <h2>Public content</h2>
         <p>
           Documents set to &quot;public&quot; are accessible to anyone with the
-          link. Public documents also get a search-engine-optimized page that
-          may be indexed by Google and other search engines.
+          link. If they belong to an account with a confirmed email, they also
+          get a page that may be indexed by Google and other search engines.
         </p>
         <p>
           You are responsible for the content you make public. Do not publish

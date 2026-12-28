@@ -23,6 +23,7 @@ async function getDoc(seoSlug: string) {
   const doc = await prisma.doc.findUnique({
     where: { seoSlug },
     include: {
+      user: { select: { emailVerifiedAt: true } },
       _count: { select: { comments: true, reviews: true } },
       reactions: true,
       comments: {
@@ -75,11 +76,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
     },
-    // Temporarily deindexed while the anonymous-doc spam backlog is cleaned up.
-    robots: {
-      index: false,
-      follow: false,
-    },
+    // Anonymous docs were the target of link spam, and often hold notes their
+    // authors never meant for search engines.
+    robots: doc.user?.emailVerifiedAt ? undefined : { index: false, follow: false },
   };
 }
 
@@ -117,9 +116,10 @@ export default async function SEODocPage({ params }: Props) {
 
   return (
     <>
+      {/* "<" is escaped because a title could otherwise close the script. */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replaceAll("<", "\\u003c") }}
       />
       <Nav />
       <main className="sheet">
