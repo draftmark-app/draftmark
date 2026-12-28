@@ -62,7 +62,7 @@ jobs:
 
       - name: Start dev server
         run: |
-          RATE_LIMIT_DISABLED=1 DISPOSABLE_EMAIL_LIST_URL=data:,throwaway.test npm run dev > /tmp/next.log 2>&1 &
+          MODERATION_EMAIL=moderator@draftmark.test RATE_LIMIT_DISABLED=1 DISPOSABLE_EMAIL_LIST_URL=data:,throwaway.test npm run dev > /tmp/next.log 2>&1 &
           for i in $(seq 1 60); do
             if curl -sf http://localhost:3333/api/v1/explore > /dev/null; then
               exit 0

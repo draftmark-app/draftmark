@@ -7,6 +7,8 @@ import {
   checkWebLinks,
   getDocAccessForRequest,
 } from "@/lib/auth";
+import { isModerator } from "@/lib/moderation";
+import { getSessionFromRequest } from "@/lib/session";
 import { generateShareToken } from "@/lib/tokens";
 import { extractTitleFromContent } from "@/lib/markdown";
 import { generateSeoSlug } from "@/lib/slug";
@@ -303,7 +305,12 @@ export async function DELETE(
       return NextResponse.json({ error: "Document not found" }, { status: 404 });
     }
     const user = await getAuthenticatedUser(request);
-    if (!user || !doc.userId || user.id !== doc.userId) {
+    const owns = !!user && user.id === doc.userId;
+    const moderates =
+      !owns &&
+      doc.visibility === "public" &&
+      (await isModerator((await getSessionFromRequest(request))?.userId));
+    if (!owns && !moderates) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
   }

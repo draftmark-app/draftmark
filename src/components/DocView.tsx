@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import DeleteDocButton from "./DeleteDocButton";
 import MarkdownPreview from "./MarkdownPreview";
 import LineNumberedMarkdown from "./LineNumberedMarkdown";
 import MarginNotes from "./MarginNotes";
@@ -35,6 +36,8 @@ type DocViewProps = {
   doc: DocData;
   isOwner?: boolean;
   editUrl?: string;
+  /** The viewer may delete this doc although it is someone else's. */
+  canModerate?: boolean;
   authToken?: string;
   rawUrl?: string | null;
 };
@@ -49,7 +52,7 @@ export default function DocView(props: DocViewProps) {
   );
 }
 
-function Doc({ doc, isOwner, editUrl, authToken, rawUrl }: DocViewProps) {
+function Doc({ doc, isOwner, editUrl, canModerate, authToken, rawUrl }: DocViewProps) {
   const [view, setView] = useState<View>("read");
   const [activeId, setActiveId] = useState<string | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -161,6 +164,14 @@ function Doc({ doc, isOwner, editUrl, authToken, rawUrl }: DocViewProps) {
             <Link href={editUrl} className="docbar-link">
               Edit
             </Link>
+          )}
+          {canModerate && (
+            <DeleteDocButton
+              slug={doc.slug}
+              title={doc.title || "Untitled"}
+              className="docbar-link"
+              next="/explore"
+            />
           )}
           {canComment ? null : (
             <span className="review-closed">

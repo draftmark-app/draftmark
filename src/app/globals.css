@@ -732,7 +732,7 @@ h2:hover > .collapse-btn, .collapse-btn:focus-visible, .collapse-btn[aria-expand
 .choice input { accent-color: var(--ink); }
 .choice:has(:disabled) { color: var(--muted); }
 
-.modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / 0.55); }
+.modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / 0.55); white-space: normal; overflow-wrap: anywhere; }
 .modal > div { max-width: 440px; padding: 28px; background: var(--paper); border: 2px solid var(--ink); border-radius: var(--radius); }
 .modal p { margin: 10px 0 22px; color: var(--muted); }
 .modal-actions { display: flex; flex-wrap: wrap; gap: 12px; }
