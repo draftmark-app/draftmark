@@ -19,7 +19,8 @@
     "d1:generate": "node scripts/d1-schema.mjs && prisma generate --schema prisma/d1/schema.prisma",
     "dev:vinext": "npm run d1:generate && vite dev --port 3001",
     "build:vinext": "npm run d1:generate && vite build",
-    "start:vinext": "vite preview"
+    "start:vinext": "vite preview",
+    "deploy:workers": "export NEXT_PUBLIC_BASE_URL=https://draftmark.app && npm run build:vinext && cf d1 migrations apply e24a80d2-6f3f-4cc4-87ba-aacb2619e0d1 --dir prisma/d1/migrations && cf deploy --prebuilt --mode production"
   },
   "dependencies": {
     "@prisma/adapter-d1": "7.4.2",

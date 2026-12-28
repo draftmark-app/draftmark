@@ -42,7 +42,7 @@ MVP complete. All core features implemented.
 - **Auth model:** Per-doc magic tokens + doc API keys + read-only share tokens (all SHA-256 hashed except share tokens, which are stored unhashed for constant-time compare). Optional lightweight **user accounts** also exist: passwordless email magic-login (`User`/`LoginToken`) plus account API keys (`acct_` prefix); a `Doc` can be owned by a user (`Doc.userId`). Accounts are optional — docs still work token-only.
 - **Testing:** Vitest (unit + integration split via `projects` config)
 - **Domain:** draftmark.app
-- **Hosting:** Hetzner (shared instance with other Rumbo Labs projects)
+- **Hosting:** Cloudflare Workers, D1 and Email Sending (see "Cloudflare Workers build")
 
 ## Dev Workflow
 
@@ -58,7 +58,11 @@ npm test                        # Run all tests
 
 ## Cloudflare Workers build
 
-The app has two builds from one codebase: `next build` (Docker/Kamal, Postgres; what production runs) and `npm run build:vinext` (Cloudflare Workers with vinext, D1).
+The app has two builds from one codebase: `npm run build:vinext` (Cloudflare Workers with vinext, D1; **what draftmark.app runs since 2026-12-28**) and `next build` (Docker/Kamal, Postgres; for self-hosting).
+
+- **Deploy production:** `npm run deploy:workers`. It builds, applies D1 migrations, then deploys. `kamal deploy` no longer changes draftmark.app.
+- **Undo a bad release:** `npx wrangler rollback --name draftmark`. Data in D1 is not rolled back.
+- **Go back to the old server** (Hetzner, kept in maintenance mode with its data as of the switch): delete the `draftmark.app/*` Worker route, then `kamal app live`. Anything written to D1 since the switch has to be copied back by hand.
 
 - `x.workers.ts` next to `x.ts` replaces it in the Workers build (`vite.config.ts`). Used for the Prisma client, the rate-limit store and email (Plunk on Node, Cloudflare Email Sending on Workers).
 - `cloudflare.config.ts` defines the Worker, its D1 databases (production, preview, test) and the `RateLimiter` Durable Object (`cloudflare/rate-limiter.ts`).
