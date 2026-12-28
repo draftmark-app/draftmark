@@ -152,8 +152,9 @@ export async function sendNewDocsEmail(
         <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto; padding: 40px 20px;">
           <h2 style="margin-bottom: 12px;">${count(docs.length, "new doc")} from new accounts</h2>
           <p style="color: #333; margin-bottom: 24px;">
-            Look for spam. Docs reach Explore and search engines a week after
-            their account confirms its email.
+            To remove spam, sign in with this address, open the doc and press
+            Delete. Docs reach Explore and search engines a week after their
+            account confirms its email.
           </p>
           ${items
             .map(
