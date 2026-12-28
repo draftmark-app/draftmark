@@ -4,6 +4,13 @@ import { getSessionFromRequest } from "@/lib/session";
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
+  // The file that lets search engines accept updates about this site through
+  // IndexNow (https://www.indexnow.org). The key is public by design.
+  const indexNowKey = process.env.INDEXNOW_KEY;
+  if (indexNowKey && pathname === `/${indexNowKey}.txt`) {
+    return new NextResponse(indexNowKey, { headers: { "content-type": "text/plain; charset=utf-8" } });
+  }
+
   // Move an owner magic token (tok_) out of the URL into an httpOnly cookie,
   // then redirect to a clean URL. Keeps the edit-capable credential out of
   // browser history, bookmarks, referrers, and access logs. Runs BEFORE the
@@ -79,5 +86,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/share/:path*", "/c/:path*", "/dashboard/:path*"],
+  matcher: ["/share/:path*", "/c/:path*", "/dashboard/:path*", "/:key([A-Za-z0-9-]+).txt"],
 };
