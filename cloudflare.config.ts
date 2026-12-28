@@ -20,6 +20,8 @@ type Deployment = {
   databaseId: string;
   /** Shared by all previews. Must never hold production data. */
   previewDatabaseId?: string;
+  /** KV namespace with the scripts and styles of every release. */
+  staticFilesId?: string;
   /** Cloud region closest to the database, e.g. "aws:eu-central-1". */
   region?: string;
 };
@@ -89,12 +91,18 @@ export default defineConfig(({ isPreview, mode }) => {
       assets: {
         htmlHandling: "none",
         notFoundHandling: "none",
-        runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
+        // Files are served without running the Worker, which gets everything
+        // else, including build files this release doesn't have. Don't exclude
+        // /_next/static here: Cloudflare then answers for missing files itself,
+        // with a 404 that browsers keep for a year. The two below need the
+        // app's response headers and its 404.
+        runWorkerFirst: ["/openapi.yaml", "/vinext-client-entry-manifest.json"],
       },
       env: {
         ASSETS: bindings.assets(),
         DB: bindings.d1({ id: databaseId() }),
         EMAIL: email(),
+        STATIC_FILES: live?.staticFilesId ? bindings.kv({ id: live.staticFilesId }) : null,
         JWT_SECRET: bindings.secret(),
         ...(target?.emailDomain && { EMAIL_DOMAIN: bindings.text(target.emailDomain) }),
         ...(isTest && { RATE_LIMIT_DISABLED: bindings.text("1") }),
