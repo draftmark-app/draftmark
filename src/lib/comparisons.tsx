@@ -124,7 +124,7 @@ const hackmd: Comparison = {
   slug: "hackmd",
   competitor: "HackMD",
   metaDescription:
-    "Explore markdown collaboration with review tracking, inline comments, an agent-friendly REST API, and no account required for readers. See how they compare.",
+    "Draftmark vs HackMD for markdown collaboration: review tracking, inline comments, an agent-friendly REST API, and no account for readers.",
   ogDescription:
     "Review tracking, inline comments, and a full REST API for humans and AI agents.",
   heroDesc: (
