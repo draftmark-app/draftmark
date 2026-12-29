@@ -66,7 +66,8 @@ function storeStaticFiles() {
   const list = path.join(workDir, "static-files.json");
   writeFileSync(list, JSON.stringify(entries));
   // `cf kv keys bulk-put` only takes its data as an argument, which is too small.
-  run("npx", ["--yes", "wrangler", "kv", "bulk", "put", list, "--namespace-id", staticFilesId, "--remote"]);
+  // Pinned, because it runs with access to production.
+  run("npx", ["--yes", "wrangler@4.177.0", "kv", "bulk", "put", list, "--namespace-id", staticFilesId, "--remote"]);
 }
 
 const workDir = mkdtempSync(path.join(tmpdir(), "draftmark-"));
