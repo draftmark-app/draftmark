@@ -5,7 +5,7 @@ import SiteFooter from "@/components/SiteFooter";
 export const metadata = {
   title: "Draftmark CLI",
   description:
-    "Share markdown, collect feedback, and close reviews without leaving the terminal. The dm CLI wraps the full Draftmark API — stdin, JSON output, agent badges, and shell-friendly exit codes.",
+    "Share markdown, collect feedback, and close reviews from your terminal. The dm CLI wraps the Draftmark API with stdin, JSON output, and agent badges.",
   openGraph: {
     title: "Draftmark CLI — share markdown from your terminal",
     description:
