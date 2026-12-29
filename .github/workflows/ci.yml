@@ -5,8 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+# A new push to a pull request cancels its older run. Runs on main are never
+# cancelled, because that could stop a deploy halfway.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -111,3 +113,54 @@ jobs:
       - name: Show Worker log on failure
         if: failure()
         run: cat /tmp/worker.log
+
+  # Waits for approval, which the `production` environment asks for. Its secrets
+  # can't be read before that. Setup: docs/CLOUDFLARE.md.
+  deploy:
+    name: Deploy to draftmark.app
+    needs: [checks, integration, integration-workers]
+    if: github.event_name == 'push' && github.repository == 'draftmark-app/draftmark'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    environment:
+      name: production
+      url: https://draftmark.app
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # An approval can come days later. Don't replace a newer release.
+      - name: Check that this is still the latest commit
+        run: |
+          latest=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+          if [ "$latest" != "$GITHUB_SHA" ]; then
+            echo "::error::main has moved on to $latest. Approve the deploy of that commit instead."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npx prisma generate
+
+      # Deploying prints some of these values, and the logs are public.
+      - name: Write the configuration
+        env:
+          CLOUDFLARE_CONFIG: ${{ secrets.CLOUDFLARE_CONFIG }}
+        run: |
+          printf '%s' "$CLOUDFLARE_CONFIG" > config/cloudflare.json
+          jq -r '(.databaseId, .previewDatabaseId, .staticFilesId, .moderationEmail) | values | "::add-mask::\(.)"' config/cloudflare.json
+
+      - run: npm run deploy:workers -- --message "$GITHUB_SHA"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

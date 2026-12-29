@@ -60,7 +60,8 @@ npm test                        # Run all tests
 
 The app has two builds from one codebase: `npm run build:vinext` (Cloudflare Workers with vinext, D1; **what draftmark.app runs**) and `next build` (Docker/Kamal, Postgres; for self-hosting). Full guide: `docs/CLOUDFLARE.md`.
 
-- **Deploy production:** `npm run deploy:workers` from an up-to-date `main`, run on a maintainer's machine. It builds, applies D1 migrations, then deploys. `kamal deploy` does not change draftmark.app.
+- **Deploy production:** merge to `main`, then approve the `deploy` job in `ci.yml` once the tests pass (`production` environment on GitHub). It runs `npm run deploy:workers`, which builds, applies D1 migrations, then deploys. The same command works on a maintainer's machine from an up-to-date `main`. `kamal deploy` does not change draftmark.app.
+- The deploy job reads `config/cloudflare.json` from the `CLOUDFLARE_CONFIG` secret, so update that secret when the file changes. Actions logs are public: mask any new private value there.
 - Each deploy first copies the release's `_next/static` files to KV, so old and new releases can serve each other's files while a deploy spreads (`cloudflare/static-files.ts`). Don't exclude `/_next/static` in `runWorkerFirst`: missing files would get a 404 that browsers keep for a year.
 - **Undo a bad release:** `npx wrangler rollback --name draftmark`. Data in D1 is not rolled back.
 - **This repository is public.** Anything specific to one installation goes in `config/cloudflare.json` or `config/deploy.yml` (both ignored by git), with a placeholder in the matching `.example` file.

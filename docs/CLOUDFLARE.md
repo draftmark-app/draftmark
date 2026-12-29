@@ -112,6 +112,24 @@ This builds the Worker, stores its scripts and styles in KV, applies new databas
 
 To undo a release, run `npx wrangler rollback --name draftmark`. The database is not rolled back. To restore data, use [D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/), which covers the last 30 days.
 
+### Deploying from GitHub Actions
+
+draftmark.app is deployed by the `deploy` job in `.github/workflows/ci.yml`. It runs for every push to `main` once the tests pass, then waits until a reviewer approves it under **Review deployments** on the run's page. Only the latest commit on `main` can be deployed, so an old approval can't replace a newer release.
+
+To use it for your own copy, change the repository name and address in that job. Then, in this order:
+
+1. In the repository's settings, create an environment called `production`. Add yourself as a required reviewer and allow only the `main` branch. Without this, GitHub creates the environment on the first run and deploys **without asking**.
+2. In the Cloudflare dashboard, create an API token from the **Edit Cloudflare Workers** template. Add the **D1 Edit** permission, and limit the token to your account and zone.
+3. Add three secrets to the environment. The first two commands ask for the value:
+
+   ```bash
+   gh secret set CLOUDFLARE_API_TOKEN --env production
+   gh secret set CLOUDFLARE_ACCOUNT_ID --env production
+   jq -c . config/cloudflare.json | gh secret set CLOUDFLARE_CONFIG --env production
+   ```
+
+Run the last command again whenever you change `config/cloudflare.json`.
+
 ### What happens during a deploy
 
 A release takes a minute or two to reach all of Cloudflare's locations. Until then, a page from the new release can ask a location that still runs the old one for a script it has never had. Tabs left open across a deploy have the opposite problem.
