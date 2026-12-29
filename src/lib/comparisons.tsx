@@ -124,7 +124,7 @@ const hackmd: Comparison = {
   slug: "hackmd",
   competitor: "HackMD",
   metaDescription:
-    "Draftmark vs HackMD for markdown collaboration: review tracking, inline comments, an agent-friendly REST API, and no account required for readers. See how they compare.",
+    "Explore markdown collaboration with review tracking, inline comments, an agent-friendly REST API, and no account required for readers. See how they compare.",
   ogDescription:
     "Review tracking, inline comments, and a full REST API for humans and AI agents.",
   heroDesc: (
@@ -216,7 +216,7 @@ const stackedit: Comparison = {
   slug: "stackedit",
   competitor: "StackEdit",
   metaDescription:
-    "Draftmark vs StackEdit: StackEdit is an in-browser markdown editor; Draftmark is for sharing markdown and collecting reviews — inline comments, review tracking, and an agent-friendly REST API.",
+    "StackEdit is an in-browser markdown editor. Draftmark lets you share markdown and collect reviews with inline comments, review tracking, and a REST API.",
   ogDescription:
     "Share markdown and collect structured feedback — inline comments, review tracking, and a full REST API.",
   heroDesc: (
