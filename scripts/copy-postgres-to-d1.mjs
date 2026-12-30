@@ -18,6 +18,7 @@ const TABLES = [
   "account_api_keys",
   "docs",
   "doc_versions",
+  "doc_renders",
   "comments",
   "comment_subscriptions",
   "reactions",

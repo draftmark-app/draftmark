@@ -202,7 +202,7 @@ What to know when changing code that runs on Workers:
 
 ## Known limits
 
-- **Large docs are slow to open.** Rendering a 1 MB doc takes around 10 seconds. Workers stops a request after 30 seconds of CPU time by default.
+- **Large docs are slow to open.** The first visit to a 1 MB doc takes around 10 seconds. The parsed text is then stored, which makes later visits about three times faster until the doc changes. Workers stops a request after 30 seconds of CPU time by default.
 - **OKF imports are limited to 10 MB**, because a Worker has 128 MB of memory.
 - **A D1 database holds up to 10 GB.**
 - **If the rate limiter is unavailable, requests are allowed.** That is a choice: failing a comment or a sign-in would be worse.

@@ -13,6 +13,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
+  await prisma.docRender.deleteMany();
   await prisma.collectionDoc.deleteMany();
   await prisma.collection.deleteMany();
   await prisma.reaction.deleteMany();
@@ -27,6 +28,7 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
+  await prisma.docRender.deleteMany();
   await prisma.collectionDoc.deleteMany();
   await prisma.collection.deleteMany();
   await prisma.reaction.deleteMany();

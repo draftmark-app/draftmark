@@ -72,10 +72,24 @@ model Doc {
   reactions      Reaction[]
   reviews        Review[]
   collectionDocs CollectionDoc[]
+  render         DocRender?
 
   @@index([userId, updatedAt])
   @@index([visibility, createdAt])
   @@map("docs")
+}
+
+// A long doc's parsed markdown (src/lib/rendered-doc.ts). Safe to empty: rows
+// come back when their docs are opened.
+model DocRender {
+  id        String   @id @default(cuid())
+  docId     String   @unique @map("doc_id")
+  hash      String   // of the text it was made from
+  document  String   // gzipped JSON, in base64
+  createdAt DateTime @default(now()) @map("created_at")
+  doc       Doc      @relation(fields: [docId], references: [id], onDelete: Cascade)
+
+  @@map("doc_renders")
 }
 
 model DocVersion {

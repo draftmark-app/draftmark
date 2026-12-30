@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import DeleteDocButton from "./DeleteDocButton";
-import MarkdownPreview from "./MarkdownPreview";
 import LineNumberedMarkdown from "./LineNumberedMarkdown";
 import MarginNotes from "./MarginNotes";
 import NoteThread, { type NoteContext } from "./NoteThread";
@@ -34,6 +33,8 @@ type DocData = {
 
 type DocViewProps = {
   doc: DocData;
+  /** The document as rendered on the server, without its title. */
+  body: ReactNode;
   isOwner?: boolean;
   editUrl?: string;
   /** The viewer may delete this doc although it is someone else's. */
@@ -52,7 +53,7 @@ export default function DocView(props: DocViewProps) {
   );
 }
 
-function Doc({ doc, isOwner, editUrl, canModerate, authToken, rawUrl }: DocViewProps) {
+function Doc({ doc, body, isOwner, editUrl, canModerate, authToken, rawUrl }: DocViewProps) {
   const [view, setView] = useState<View>("read");
   const [activeId, setActiveId] = useState<string | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -106,14 +107,6 @@ function Doc({ doc, isOwner, editUrl, canModerate, authToken, rawUrl }: DocViewP
     !hasMargin && view === "read"
       ? threads.find((t) => t.root.id === activeId)
       : undefined;
-
-  // The title is shown above the document, so don't repeat it.
-  const { content, lineOffset } = useMemo(() => {
-    const heading = doc.content.match(/^#\s+(.+)\n?/);
-    return heading && doc.title && heading[1].trim() === doc.title.trim()
-      ? { content: doc.content.slice(heading[0].length), lineOffset: 1 }
-      : { content: doc.content, lineOffset: 0 };
-  }, [doc.content, doc.title]);
 
   const jumpTo = useCallback(
     (id: string) => {
@@ -209,7 +202,7 @@ function Doc({ doc, isOwner, editUrl, canModerate, authToken, rawUrl }: DocViewP
 
           {view === "read" ? (
             <>
-              <MarkdownPreview content={content} lineOffset={lineOffset} />
+              {body}
               {canComment && (
                 <SelectionCommentPopover containerRef={bodyRef} context={context} />
               )}
