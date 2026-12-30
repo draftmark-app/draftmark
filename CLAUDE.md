@@ -93,7 +93,9 @@ src/__tests__/                 — Unit tests (lib/) and integration tests (api/
 
 ## Data Model
 
-Seven models: Doc, DocVersion, Comment, Collection, CollectionDoc, Reaction, Review.
+Main models: Doc, DocVersion, DocRender, Comment, Collection, CollectionDoc, Reaction, Review.
+
+**DocRender** holds the parsed markdown of docs over 8,000 characters, because parsing takes most of the time to show one. `getRenderedDoc` (`src/lib/rendered-doc.ts`) fills it the first time a version is opened and must only be called after the access check. Raise `FORMAT` there when `parseMarkdown` would return something else for the same text, for example after updating react-markdown, remark-gfm or rehype-highlight. `MarkdownBody` turns parsed markdown into the page, on the server and in the editor's preview, so changes to it need nothing.
 
 **Doc** fields: slug (nanoid 8), title, content, visibility (public|private), status (open|review_closed), magic_token, api_key, views_count, expected_reviews, review_deadline, meta (JSONB).
 

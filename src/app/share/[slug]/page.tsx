@@ -5,9 +5,11 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { evaluateDocAccess } from "@/lib/auth";
 import { isModerator } from "@/lib/moderation";
+import { getRenderedDoc } from "@/lib/rendered-doc";
 import { buildMetaDescription } from "@/lib/seo";
 import Nav from "@/components/Nav";
 import DocView from "@/components/DocView";
+import MarkdownBody from "@/components/MarkdownBody";
 import ShareBanner from "@/components/ShareBanner";
 
 type Props = {
@@ -126,6 +128,8 @@ export default async function DocPage({ params, searchParams }: Props) {
   const canModerate =
     !isOwner && doc.visibility === "public" && (await isModerator(session?.userId));
 
+  const rendered = await getRenderedDoc(doc);
+
   // Build share URL for owner banner
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "";
   const shareUrl = isOwner && doc.visibility === "private" && doc.shareToken
@@ -168,6 +172,7 @@ export default async function DocPage({ params, searchParams }: Props) {
           currentVersion,
           createdAt: doc.createdAt.toISOString(),
         }}
+        body={<MarkdownBody document={rendered} />}
         isOwner={isOwner}
         canModerate={canModerate}
         editUrl={isOwner ? `/share/${slug}/edit` : undefined}

@@ -2,11 +2,12 @@ import { notFound } from "next/navigation";
 import { isListedAuthor } from "@/lib/listing";
 import { isModerator } from "@/lib/moderation";
 import { prisma } from "@/lib/prisma";
+import { getRenderedDoc } from "@/lib/rendered-doc";
 import { getSession } from "@/lib/session";
 import DeleteDocButton from "@/components/DeleteDocButton";
 import Nav from "@/components/Nav";
 import SiteFooter from "@/components/SiteFooter";
-import MarkdownPreview from "@/components/MarkdownPreview";
+import MarkdownBody from "@/components/MarkdownBody";
 import { count } from "@/lib/format";
 import { buildMetaDescription } from "@/lib/seo";
 import type { Metadata } from "next";
@@ -92,6 +93,7 @@ export default async function SEODocPage({ params }: Props) {
 
   if (!doc) notFound();
   const canModerate = await isModerator((await getSession())?.userId);
+  const rendered = await getRenderedDoc(doc);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -146,10 +148,7 @@ export default async function SEODocPage({ params }: Props) {
 
           {/* demoteH1: the page title above is the sole <h1>; any in-content
               H1 renders as <h2> so public pages have exactly one H1 for SEO. */}
-          <MarkdownPreview
-            content={stripMatchingH1(doc.content, doc.title)}
-            demoteH1
-          />
+          <MarkdownBody document={rendered} demoteH1 />
         </article>
 
         <div className="sheet-after">
@@ -176,15 +175,6 @@ export default async function SEODocPage({ params }: Props) {
       <SiteFooter />
     </>
   );
-}
-
-function stripMatchingH1(content: string, title: string | null): string {
-  if (!title) return content;
-  const match = content.match(/^#\s+(.+)\n?/);
-  if (match && match[1].trim() === title.trim()) {
-    return content.slice(match[0].length);
-  }
-  return content;
 }
 
 const EMOJI_LABELS: Record<string, string> = {
