@@ -210,7 +210,7 @@ textarea.input { resize: vertical; }
 }
 .footer-inner {
   display: grid;
-  grid-template-columns: 1.6fr repeat(4, 1fr);
+  grid-template-columns: 1.6fr repeat(4, 1fr) 1.4fr;
   gap: 32px;
   padding-top: 40px;
   border-top: 2px solid var(--ink);
@@ -772,7 +772,7 @@ h2:hover > .collapse-btn, .collapse-btn:focus-visible, .collapse-btn[aria-expand
 .prose ul { padding-left: 22px; list-style: disc; }
 .prose li { margin-bottom: 6px; }
 .prose li::marker { color: var(--muted); }
-.prose a { text-decoration-color: var(--pen); text-decoration-thickness: 1.5px; }
+.prose a { text-decoration: underline 1.5px var(--pen); }
 .prose a:hover { color: var(--pen); }
 .prose .code { margin: 8px 0 18px; white-space: pre; }
 .prose .page-updated { color: var(--muted); font-size: 15px; }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { rumboLabsUrl } from "@/lib/rumbo-labs";
 import Logo from "./Logo";
 
 const COLUMNS: { title: string; links: [label: string, href: string][] }[] = [
@@ -37,9 +38,17 @@ const COLUMNS: { title: string; links: [label: string, href: string][] }[] = [
       ["Docs", "/docs"],
       ["Pricing", "/#pricing"],
       ["About", "/about"],
-      ["Rumbo Labs", "https://rumbolabs.net"],
       ["Privacy", "/privacy"],
       ["Terms", "/terms"],
+    ],
+  },
+  {
+    title: "Also from Rumbo Labs",
+    links: [
+      ["PixelVault: media hosting for agents", rumboLabsUrl("pixelvault", "footer")],
+      ["ContentVitals: SEO fixes as pull requests", rumboLabsUrl("contentvitals", "footer")],
+      ["JobLane: help with job applications", rumboLabsUrl("joblane", "footer")],
+      ["About the studio", rumboLabsUrl("rumbolabs", "footer")],
     ],
   },
 ];

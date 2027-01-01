@@ -166,6 +166,12 @@ See `config/deploy.yml.example` for the full configuration template.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, testing, and PR guidelines.
 
+## Also from Rumbo Labs
+
+- [PixelVault](https://pixelvault.dev/?utm_source=github&utm_medium=referral&utm_campaign=rumbolabs&utm_content=draftmark-readme): image, video and audio hosting that AI agents can use
+- [ContentVitals](https://contentvitals.ai/?utm_source=github&utm_medium=referral&utm_campaign=rumbolabs&utm_content=draftmark-readme): small SEO fixes for your site, sent as pull requests
+- [JobLane](https://joblane.ai/?utm_source=github&utm_medium=referral&utm_campaign=rumbolabs&utm_content=draftmark-readme): tells you if a job fits, then tailors your CV and cover letter
+
 ## License
 
 [MIT](LICENSE) © [Rumbo Labs](https://rumbolabs.net)

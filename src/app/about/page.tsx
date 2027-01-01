@@ -1,5 +1,6 @@
 import Nav from "@/components/Nav";
 import SiteFooter from "@/components/SiteFooter";
+import { rumboLabsUrl } from "@/lib/rumbo-labs";
 
 export const metadata = {
   title: "About",
@@ -39,15 +40,46 @@ export default function AboutPage() {
         <p>
           Draftmark is a{" "}
           <a
-            href="https://rumbolabs.net"
+            href={rumboLabsUrl("rumbolabs", "about")}
             target="_blank"
             rel="noopener noreferrer"
           >
             Rumbo Labs
           </a>{" "}
-          project — a small studio focused on building practical tools for
-          content and developer teams, alongside PixelVault and ContentVitals.
+          project, a small studio that builds practical software. It also makes:
         </p>
+        <ul>
+          <li>
+            <a
+              href={rumboLabsUrl("pixelvault", "about")}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              PixelVault
+            </a>
+            : image, video and audio hosting that AI agents can use.
+          </li>
+          <li>
+            <a
+              href={rumboLabsUrl("contentvitals", "about")}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              ContentVitals
+            </a>
+            : small SEO fixes for your site, sent as pull requests.
+          </li>
+          <li>
+            <a
+              href={rumboLabsUrl("joblane", "about")}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              JobLane
+            </a>
+            : tells you if a job fits, then tailors your CV and cover letter.
+          </li>
+        </ul>
 
         <h2>Contact</h2>
         <p>
