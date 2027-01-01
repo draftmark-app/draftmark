@@ -28,6 +28,7 @@ Draftmark is built for the agent loop: an agent or human creates a markdown doc,
 - Write operations (edit/delete): use magic_token via X-Magic-Token header or ?token= param
 - Account API keys (acct_...): for creating and managing docs across sessions
 - Docs, and comments on public docs, with links to other websites: need an account with a verified email (links inside code are fine)
+- Images: docs only show images hosted on PixelVault (https://img.pixelvault.dev/...), and need an account with a verified email to include them. To upload one, see https://pixelvault.dev/llms.txt
 
 ## Agent Workflow
 

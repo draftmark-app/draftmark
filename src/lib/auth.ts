@@ -324,10 +324,10 @@ export async function findDocWithReadAccess(
 }
 
 /**
- * Only accounts with a confirmed email can publish links to other websites, in
- * docs or in comments on public docs: anonymous docs were used for link spam. Returns null if `content` is fine, or
- * the response to send if not. Links already in `previous` are left alone, so
- * older docs can still be edited.
+ * Only accounts with a confirmed email can publish links to other websites and
+ * images, in docs or in comments on public docs: anonymous docs were used for
+ * link spam. Returns null if `content` is fine, or the response to send if not.
+ * Links already in `previous` are left alone, so older docs can still be edited.
  */
 export function checkWebLinks(
   request: NextRequest,
@@ -346,8 +346,8 @@ export function checkWebLinks(
 
   const link = added.length > 80 ? `${added.slice(0, 80)}…` : added;
   const error = user
-    ? `Confirm your email to publish links to other websites (found ${link}). Use the link we sent to ${user.email}, or get a new one at ${origin}/login.`
-    : `Links to other websites need an account, to keep spam out (found ${link}). Sign in or use an account API key (acct_...). Links inside code are fine.`;
+    ? `Confirm your email to publish links or images from other websites (found ${link}). Use the link we sent to ${user.email}, or get a new one at ${origin}/login.`
+    : `Links and images from other websites need an account, to keep spam out (found ${link}). Sign in or use an account API key (acct_...). Links inside code are fine.`;
   return NextResponse.json({ error, blocked_link: link }, { status: user ? 403 : 401 });
 }
 

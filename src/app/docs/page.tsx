@@ -1,5 +1,7 @@
 import Nav from "@/components/Nav";
 import SiteFooter from "@/components/SiteFooter";
+import { IMAGE_HOST } from "@/lib/image-host";
+import { rumboLabsUrl } from "@/lib/rumbo-labs";
 
 export const metadata = {
   title: "API Documentation",
@@ -153,10 +155,31 @@ export default function DocsPage() {
             stopped at is in <code>blocked_link</code>.
           </p>
           <p>
-            Always allowed: links inside code, images, links to Draftmark, and
-            local or placeholder addresses such as <code>localhost</code> and{" "}
+            Always allowed: links inside code, links to Draftmark, and local or
+            placeholder addresses such as <code>localhost</code> and{" "}
             <code>example.com</code>. Links already in a doc can stay when you
             edit it.
+          </p>
+
+          <h3 id="images">Images</h3>
+          <p>
+            Docs and comments can show images hosted on{" "}
+            <a
+              href={rumboLabsUrl("pixelvault", "docs")}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              PixelVault
+            </a>
+            : <code>{`![Chart](https://${IMAGE_HOST}/...)`}</code>. Images from
+            other websites don&apos;t load, so nobody can use one to track
+            readers. PixelVault images need an account with a verified email,
+            under the same rules as links.
+          </p>
+          <p>
+            Images uploaded to PixelVault without an account expire after 30
+            days. Anyone with an image&apos;s address can open it, even if the
+            doc is private.
           </p>
 
           <h3>

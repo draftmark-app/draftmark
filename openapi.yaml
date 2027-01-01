@@ -25,8 +25,14 @@ info:
     Without an account the API answers `401`; with an unverified one, `403`.
     The link it stopped at is in `blocked_link`.
 
-    Always allowed: links inside code, images, links to Draftmark, and local or placeholder addresses
+    Always allowed: links inside code, links to Draftmark, and local or placeholder addresses
     (`localhost`, `example.com`). Links already in a doc can stay when you edit it.
+
+    ## Images
+
+    Docs and comments can show images hosted on [PixelVault](https://pixelvault.dev)
+    (`https://img.pixelvault.dev/…`). Images from other websites don't load. PixelVault images need
+    an account with a verified email, under the same rules as links.
 
     ## Review Lifecycle
 
@@ -998,7 +1004,7 @@ components:
           type: string
         blocked_link:
           type: string
-          description: Only when the text was refused for linking to another website. The first such link, shortened if long.
+          description: Only when the text was refused for a link or image from another website. The first one found, shortened if long.
 
     DeleteResponse:
       type: object

@@ -31,6 +31,15 @@ describe("findWebLinks", () => {
   });
 
   it.each([
+    ["image", "![shot](https://img.pixelvault.dev/p/a.png)"],
+    ["reference image", "![shot][1]\n\n[1]: https://img.pixelvault.dev/p/a.png"],
+    ["upper-case host", "![shot](https://IMG.PixelVault.dev/p/a.png)"],
+    ["no scheme", "![shot](//img.pixelvault.dev/p/a.png)"],
+  ])("finds an image readers can see: %s", (_, markdown) => {
+    expect(find(markdown)).toEqual(["https://img.pixelvault.dev/p/a.png"]);
+  });
+
+  it.each([
     ["fenced code", "```bash\ncurl https://api.io/v1\n```"],
     ["unclosed fenced code", "```\ncurl https://api.io/v1"],
     ["indented code", "Run:\n\n    curl https://api.io/v1"],
@@ -40,7 +49,8 @@ describe("findWebLinks", () => {
     ["email address", "Write to ana@acme.io or [us](mailto:us@acme.io)"],
     ["local addresses", "http://localhost:3000 http://127.0.0.1/a http://192.168.1.4 http://db:5432/x"],
     ["placeholder domains", "https://example.com/a https://api.example.com"],
-    ["image", "![chart](https://cdn.io/chart.png)"],
+    ["image that is blocked", "![chart](https://cdn.io/chart.png)"],
+    ["image in code", "`![shot](https://img.pixelvault.dev/p/a.png)`"],
     ["domain in a sentence", "We moved from acme.io to Node.js"],
   ])("allows: %s", (_, markdown) => {
     expect(find(markdown)).toEqual([]);

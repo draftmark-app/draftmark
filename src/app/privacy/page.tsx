@@ -14,7 +14,7 @@ export default function PrivacyPage() {
 
       <main className="prose">
         <h1>Privacy Policy</h1>
-        <p className="page-updated">Last updated: March 2026</p>
+        <p className="page-updated">Last updated: January 2027</p>
 
         <h2>What we collect</h2>
         <p>
@@ -41,6 +41,13 @@ export default function PrivacyPage() {
           If you create an account, we store your email address for
           authentication (magic link login) and to associate documents with
           your account. We do not share your email with third parties.
+        </p>
+
+        <h2>Images</h2>
+        <p>
+          Images in documents and comments are hosted by PixelVault, another
+          Rumbo Labs product. Your browser loads them from there, so PixelVault
+          receives your IP address, as any website you visit does.
         </p>
 
         <h2>What we don&apos;t collect</h2>

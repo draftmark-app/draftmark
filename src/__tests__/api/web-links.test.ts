@@ -119,6 +119,34 @@ describe("Links to other websites", () => {
   });
 });
 
+describe("PixelVault images", () => {
+  const url = "https://img.pixelvault.dev/p/shot.png";
+  const IMAGE = `![Shot](${url})`;
+
+  it("need a confirmed account, in docs and in comments on public docs", async () => {
+    const { slug } = await createDoc("# Plan");
+    const unconfirmed = await createAccount(false);
+    const confirmed = await createAccount(true);
+
+    for (const [path, body] of [
+      ["/api/v1/docs", { content: IMAGE }],
+      [`/api/v1/docs/${slug}/comments`, { body: IMAGE }],
+    ] as const) {
+      const anonymous = await send("POST", path, body);
+      expect(anonymous.status).toBe(401);
+      expect((await anonymous.json()).blocked_link).toBe(url);
+      expect((await send("POST", path, body, unconfirmed.auth)).status).toBe(403);
+      expect((await send("POST", path, body, confirmed.auth)).status).toBe(201);
+    }
+  });
+
+  it("already in an anonymous doc can stay", async () => {
+    const { slug, auth } = await createDoc(IMAGE);
+    const res = await send("PATCH", `/api/v1/docs/${slug}`, { content: `${IMAGE}\n\nMore text.` }, auth);
+    expect(res.status).toBe(200);
+  });
+});
+
 describe("Links to other websites in comments", () => {
   const LINK = "Compare with https://acme.io/plan";
 

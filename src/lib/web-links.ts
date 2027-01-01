@@ -2,6 +2,7 @@ import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
+import { IMAGE_HOST } from "./image-host";
 
 // The same parser that renders docs, so this agrees with what readers can click.
 const parser = unified().use(remarkParse).use(remarkGfm).freeze();
@@ -20,8 +21,9 @@ function isLocal(hostname: string): boolean {
 }
 
 /**
- * The links in a markdown doc that lead to other websites. Leaves out links in
- * code, images, links to `ownOrigin`, and placeholder or local addresses.
+ * The links in a markdown doc that lead to other websites, and the images that
+ * readers can see (IMAGE_HOST). Leaves out links in code, other images, links to
+ * `ownOrigin`, and placeholder or local addresses.
  */
 export function findWebLinks(markdown: string, ownOrigin: string): Set<string> {
   const found = new Set<string>();
@@ -39,6 +41,8 @@ export function findWebLinks(markdown: string, ownOrigin: string): Set<string> {
   visit(parser.parse(markdown), (node) => {
     if (node.type === "link" || node.type === "definition") {
       add(node.url);
+    } else if (node.type === "image") {
+      if (URL.canParse(node.url, own) && new URL(node.url, own).hostname === IMAGE_HOST) add(node.url);
     } else if (node.type === "html") {
       for (const [, href] of node.value.matchAll(HTML_HREF)) add(href);
     }
