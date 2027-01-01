@@ -39,6 +39,7 @@ const env = {
   // Links and metadata. Set even when empty, so a local .env can't leak its
   // localhost address into the build. Previews use the address of the request.
   NEXT_PUBLIC_BASE_URL: isPreview ? "" : `https://${domain}`,
+  NEXT_PUBLIC_PIXELVAULT_API: "",
   ...(isPreview && { CLOUDFLARE_PREVIEW_BUILD: "true" }),
 };
 delete env.WORKERS_TEST;

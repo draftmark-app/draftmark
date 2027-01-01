@@ -33,6 +33,7 @@ Auth is handled via magic tokens (for owners) and API keys (for programmatic acc
 
 - **Markdown rendering** with GFM, syntax highlighting, and Mermaid diagrams
 - **Inline comments** on specific lines or selected text, shown in the margin, with cross-document references
+- **Images** hosted on [PixelVault](https://pixelvault.dev); on draftmark.app, paste or drop one in the editor to upload it to your own account
 - **Reactions** (👍 ✅ 🤔 ❌) with deduplication
 - **Reviews** with reviewer tracking
 - **Review lifecycle** — close explicitly, by threshold, or by deadline

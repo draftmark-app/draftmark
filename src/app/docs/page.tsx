@@ -177,6 +177,11 @@ export default function DocsPage() {
             under the same rules as links.
           </p>
           <p>
+            In the editor, paste or drop an image to upload it to your own
+            PixelVault account. Agents can upload one with PixelVault&apos;s API,
+            CLI or MCP server and use its address.
+          </p>
+          <p>
             Images uploaded to PixelVault without an account expire after 30
             days. Anyone with an image&apos;s address can open it, even if the
             doc is private.

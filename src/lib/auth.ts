@@ -94,7 +94,10 @@ type AuthenticatedUser = {
   email: string;
   emailVerifiedAt: Date | null;
   createdAt: Date;
+  pixelvaultKey: string | null;
 };
+
+const USER_FIELDS = { id: true, email: true, emailVerifiedAt: true, createdAt: true, pixelvaultKey: true } as const;
 
 /**
  * Get the authenticated user from session cookie or account API key (acct_ prefix).
@@ -114,9 +117,7 @@ export async function getAuthenticatedUser(
     const accountKey = await prisma.accountApiKey.findUnique({
       where: { key: hashed },
       include: {
-        user: {
-          select: { id: true, email: true, emailVerifiedAt: true, createdAt: true },
-        },
+        user: { select: USER_FIELDS },
       },
     });
     if (accountKey) {
@@ -135,7 +136,7 @@ export async function getAuthenticatedUser(
   if (session) {
     const user = await prisma.user.findUnique({
       where: { id: session.userId },
-      select: { id: true, email: true, emailVerifiedAt: true, createdAt: true },
+      select: USER_FIELDS,
     });
     return user;
   }

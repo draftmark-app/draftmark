@@ -724,6 +724,9 @@ h2:hover > .collapse-btn, .collapse-btn:focus-visible, .collapse-btn[aria-expand
 .editor-text { display: block; width: 100%; min-height: 56vh; padding: 8px 0 24px; border: 0; background: none; color: inherit; font: 400 15px/1.75 var(--font-mono), monospace; font-variant-ligatures: none; resize: vertical; }
 .editor-text::placeholder { color: var(--muted); opacity: 1; }
 .editor-text:focus { outline: none; }
+.editor-images { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-bottom: 24px; color: var(--muted); font-size: 14px; }
+.editor-images span { flex: 1; min-width: 220px; }
+.editor-images a, .modal p a { text-decoration: underline; }
 .editor-preview { min-height: 56vh; padding: 8px 0 24px; }
 .editor-settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
 .editor-settings fieldset { border: 0; min-width: 0; }
@@ -735,6 +738,7 @@ h2:hover > .collapse-btn, .collapse-btn:focus-visible, .collapse-btn[aria-expand
 .modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / 0.55); white-space: normal; overflow-wrap: anywhere; }
 .modal > div { max-width: 440px; padding: 28px; background: var(--paper); border: 2px solid var(--ink); border-radius: var(--radius); }
 .modal p { margin: 10px 0 22px; color: var(--muted); }
+.modal .form-error { color: var(--pen); }
 .modal-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* Lists of docs */

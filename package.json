@@ -24,6 +24,7 @@
     "deploy:workers": "node scripts/deploy-workers.mjs"
   },
   "dependencies": {
+    "@pixelvault-dev/paste": "^0.2.0",
     "@prisma/adapter-d1": "7.4.2",
     "@prisma/adapter-pg": "^7.4.2",
     "@prisma/client": "^7.4.2",

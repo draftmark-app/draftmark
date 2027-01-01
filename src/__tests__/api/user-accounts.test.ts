@@ -302,6 +302,47 @@ describe("User Accounts", () => {
     });
   });
 
+  describe("PixelVault connection", () => {
+    const KEY = `pv_pub_${"a".repeat(32)}`;
+    const send = (method: string, accountApiKey?: string, body?: unknown) =>
+      fetch(`${BASE}/api/auth/pixelvault`, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          ...(accountApiKey && { Authorization: `Bearer ${accountApiKey}` }),
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    const savedKey = async (accountApiKey: string) => {
+      const res = await fetch(`${BASE}/api/auth/me`, { headers: { Authorization: `Bearer ${accountApiKey}` } });
+      return (await res.json()).user.pixelvault_key;
+    };
+
+    it("is saved for that account only, and can be removed", async () => {
+      const mine = await createTestUserWithApiKey("pv-mine@test.com");
+      const theirs = await createTestUserWithApiKey("pv-theirs@test.com");
+      expect((await send("PUT", mine.accountApiKey, { key: KEY })).status).toBe(200);
+      expect(await savedKey(mine.accountApiKey)).toBe(KEY);
+      expect(await savedKey(theirs.accountApiKey)).toBeNull();
+
+      expect((await send("DELETE", mine.accountApiKey)).status).toBe(200);
+      expect(await savedKey(mine.accountApiKey)).toBeNull();
+    });
+
+    it("never accepts a secret key", async () => {
+      const { accountApiKey } = await createTestUserWithApiKey("pv-secret@test.com");
+      for (const key of [`pv_live_${"a".repeat(32)}`, `pv_pub_${"a".repeat(32)}\n`, "", null]) {
+        expect((await send("PUT", accountApiKey, { key })).status).toBe(400);
+      }
+      expect(await savedKey(accountApiKey)).toBeNull();
+    });
+
+    it("needs an account", async () => {
+      expect((await send("PUT", undefined, { key: KEY })).status).toBe(401);
+      expect((await send("DELETE")).status).toBe(401);
+    });
+  });
+
   describe("Account API keys management", () => {
     it("creates and lists account API keys", async () => {
       const { accountApiKey } = await createTestUserWithApiKey(

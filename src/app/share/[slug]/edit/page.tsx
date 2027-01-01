@@ -6,6 +6,7 @@ import Nav from "@/components/Nav";
 import DeleteDocButton from "@/components/DeleteDocButton";
 import DocEditor, { type DraftFields } from "@/components/DocEditor";
 import LinkNeedsAccount from "@/components/LinkNeedsAccount";
+import { useAccount } from "@/lib/useAccount";
 
 export default function EditDocPage() {
   const params = useParams<{ slug: string }>();
@@ -24,6 +25,7 @@ export default function EditDocPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<React.ReactNode>("");
   const [loaded, setLoaded] = useState(false);
+  const account = useAccount();
 
   useEffect(() => {
     async function loadDoc() {
@@ -122,21 +124,22 @@ export default function EditDocPage() {
       <DocEditor
         heading="Edit draft"
         draft={draft}
-        onChange={(changes) => setDraft((prev) => ({ ...prev, ...changes }))}
+        setDraft={setDraft}
+        account={account}
         error={error}
-        actions={
+        actions={(uploading) => (
           <>
             <DeleteDocButton slug={slug} className="btn-ghost btn-danger" next="/" />
             <button
               type="button"
               className="btn-primary"
               onClick={handleSave}
-              disabled={submitting}
+              disabled={submitting || uploading}
             >
               {submitting ? "Saving…" : "Save version"}
             </button>
           </>
-        }
+        )}
       >
         <label className="field">
           What changed

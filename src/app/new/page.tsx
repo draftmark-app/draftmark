@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Nav from "@/components/Nav";
 import DocEditor, { type DraftFields } from "@/components/DocEditor";
 import LinkNeedsAccount from "@/components/LinkNeedsAccount";
+import { useAccount } from "@/lib/useAccount";
 
 export default function NewDocPage() {
   const router = useRouter();
@@ -17,14 +18,7 @@ export default function NewDocPage() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<React.ReactNode>("");
-  const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    fetch("/api/auth/me")
-      .then((r) => r.json())
-      .then((data) => setLoggedIn(!!data.user))
-      .catch(() => setLoggedIn(false));
-  }, []);
+  const account = useAccount();
 
   async function handleCreate() {
     if (!draft.content.trim()) {
@@ -90,19 +84,20 @@ export default function NewDocPage() {
       <DocEditor
         heading="New draft"
         draft={draft}
-        onChange={(changes) => setDraft((prev) => ({ ...prev, ...changes }))}
+        setDraft={setDraft}
+        account={account}
         error={error}
-        privateNote={loggedIn === false ? "Sign in to make private docs." : undefined}
-        actions={
+        privateNote={account === null ? "Sign in to make private docs." : undefined}
+        actions={(uploading) => (
           <button
             type="button"
             className="btn-primary"
             onClick={handleCreate}
-            disabled={submitting}
+            disabled={submitting || uploading}
           >
             {submitting ? "Publishing…" : "Publish"}
           </button>
-        }
+        )}
       />
     </>
   );

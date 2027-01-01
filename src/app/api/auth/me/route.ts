@@ -12,6 +12,7 @@ export async function GET(request: NextRequest) {
       email: user.email,
       email_verified: !!user.emailVerifiedAt,
       can_access_private: canAccessPrivateResources(user),
+      pixelvault_key: user.pixelvaultKey,
     },
   });
 }

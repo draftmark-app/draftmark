@@ -11,6 +11,7 @@ model User {
   id              String    @id @default(cuid())
   email           String    @unique
   emailVerifiedAt DateTime? @map("email_verified_at")
+  pixelvaultKey   String?   @map("pixelvault_key") // unhashed: can only upload images from this site, and the browser needs it
   createdAt       DateTime  @default(now()) @map("created_at")
   updatedAt       DateTime  @updatedAt @map("updated_at")
 

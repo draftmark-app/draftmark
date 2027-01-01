@@ -49,6 +49,13 @@ export default function PrivacyPage() {
           Rumbo Labs product. Your browser loads them from there, so PixelVault
           receives your IP address, as any website you visit does.
         </p>
+        <p>
+          To add images in the editor you connect a PixelVault account. Only if
+          you choose to, your browser sends PixelVault the email address you
+          enter and the images you add. We store a key that can upload images to
+          that account and do nothing else. You can disconnect it on your docs
+          page.
+        </p>
 
         <h2>What we don&apos;t collect</h2>
         <ul>

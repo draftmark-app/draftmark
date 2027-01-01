@@ -47,6 +47,7 @@ function DashboardContent() {
   const [docs, setDocs] = useState<Doc[]>([]);
   const [loading, setLoading] = useState(true);
   const [userEmail, setUserEmail] = useState("");
+  const [hasPixelVault, setHasPixelVault] = useState(false);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
 
   useEffect(() => {
@@ -70,6 +71,7 @@ function DashboardContent() {
       }
 
       setUserEmail(meData.user.email);
+      setHasPixelVault(!!meData.user.pixelvault_key);
       setDocs(docsData.docs);
       setLoading(false);
     }
@@ -79,6 +81,11 @@ function DashboardContent() {
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/");
+  }
+
+  async function disconnectPixelVault() {
+    const res = await fetch("/api/auth/pixelvault", { method: "DELETE" });
+    if (res.ok) setHasPixelVault(false);
   }
 
   if (loading) return <Loading />;
@@ -146,6 +153,19 @@ function DashboardContent() {
           </p>
           <AccountApiKeys />
         </section>
+
+        {hasPixelVault && (
+          <section className="dash-section">
+            <h2>Images</h2>
+            <p className="muted">
+              Images you add to docs are stored in your PixelVault account.
+              Disconnecting keeps them there.
+            </p>
+            <button type="button" className="text-btn" onClick={disconnectPixelVault}>
+              Disconnect PixelVault
+            </button>
+          </section>
+        )}
 
         <section className="dash-section">
           <h2>Account</h2>
